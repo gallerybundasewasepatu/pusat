@@ -153,13 +153,14 @@
                 </div>
             </section>
 
-            <!-- TAB 2: KASIR / BOOKING BARU -->
+            <!-- TAB 2: KASIR / BOOKING BARU (DENGAN KATALOG FOTO) -->
             <section id="tab-pos" class="hidden">
-                <div class="bg-[#FBF9F6] rounded-2xl p-5 sm:p-6 border border-cream-200 shadow-sm max-w-3xl mx-auto">
+                <div class="bg-[#FBF9F6] rounded-2xl p-5 sm:p-6 border border-cream-200 shadow-sm max-w-4xl mx-auto">
                     <h2 class="font-serif text-xl font-bold text-plum-900 mb-1">Input Transaksi Kasir / Booking</h2>
-                    <p class="text-xs text-plum-600 mb-5">Sistem otomatis mengecek bentrok jadwal jika sepatu sudah di-booking untuk tanggal lain.</p>
+                    <p class="text-xs text-plum-600 mb-5">Isi data penyewa, lalu pilih sepatu dari katalog bergambar di bawah agar tidak salah pilih.</p>
 
-                    <form id="posForm" onsubmit="saveTransaction(event)" class="space-y-4">
+                    <form id="posForm" onsubmit="saveTransaction(event)" class="space-y-5">
+                        <!-- Step 1: Data Penyewa -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-plum-800 mb-1">Pilih dari Member (Opsional)</label>
@@ -184,13 +185,27 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-cream-200">
-                            <div class="sm:col-span-2">
-                                <label class="block text-xs font-semibold text-plum-800 mb-1">Pilih Sepatu *</label>
-                                <select id="posShoeSelect" required onchange="onPosShoeOrDateChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
-                                    <option value="">-- Pilih Sepatu --</option>
-                                </select>
+                        <!-- Step 2: Pilih Sepatu dari Katalog Bergambar -->
+                        <div class="pt-4 border-t border-cream-200 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <label class="text-xs font-semibold text-plum-800">Pilih Sepatu dari Katalog *</label>
+                                <input type="text" id="posShoeSearch" oninput="renderPosCatalog()" placeholder="Cari nama sepatu..." class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
                             </div>
+                            <input type="hidden" id="posShoeId" required>
+                            <div id="posSelectedPreview" class="hidden p-3 rounded-xl bg-plum-50 border border-plum-300 flex items-center gap-3">
+                                <img id="posSelImg" src="" class="w-12 h-12 rounded-lg object-cover border border-plum-200 shrink-0">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-[10px] font-bold uppercase text-plum-600">Sepatu Dipilih:</p>
+                                    <p id="posSelName" class="text-sm font-bold text-plum-900 truncate"></p>
+                                    <p id="posSelPrice" class="text-xs text-plum-700"></p>
+                                </div>
+                                <button type="button" onclick="clearPosShoe()" class="text-xs font-semibold text-rose-700 hover:underline px-2">Ganti</button>
+                            </div>
+                            <div id="posCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-72 overflow-y-auto p-1"></div>
+                        </div>
+
+                        <!-- Step 3: Ukuran, Jaminan, Tanggal -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-cream-200">
                             <div>
                                 <label class="block text-xs font-semibold text-plum-800 mb-1">Ukuran</label>
                                 <input type="text" id="posSize" placeholder="Contoh: 38" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
@@ -211,7 +226,8 @@
 
                         <div id="conflictWarningBox" class="hidden rounded-xl p-3.5 text-xs border space-y-1"></div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-cream-200">
+                        <!-- Step 4: Pembayaran -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-cream-200">
                             <div>
                                 <label class="block text-xs font-semibold text-plum-800 mb-1">Total Harga Sewa (Rp)</label>
                                 <input type="number" id="posTotal" required min="0" oninput="calcRemaining()" class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50 border border-plum-200 text-sm font-bold text-plum-900">
@@ -265,7 +281,6 @@
                     </button>
                 </div>
 
-                <!-- Filter Kondisi -->
                 <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
                     <button onclick="setStockFilter('Semua')" data-sf="Semua" class="sf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50">Semua</button>
                     <button onclick="setStockFilter('Tersedia')" data-sf="Tersedia" class="sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Tersedia</button>
@@ -291,7 +306,6 @@
                     </div>
                 </div>
 
-                <!-- Form Tambah Pengeluaran Lengkap -->
                 <form onsubmit="saveExpense(event)" class="bg-[#FBF9F6] rounded-2xl p-5 border border-cream-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                     <div class="sm:col-span-3">
                         <label class="block text-xs font-semibold text-plum-800 mb-1">Kategori</label>
@@ -413,6 +427,7 @@
 
         let allShoes = [], allMembers = [], allTransactions = [], allExpenses = [];
         let bookingFilter = "Semua", stockFilter = "Semua";
+        let selectedShoe = null;
         const todayStr = new Date().toISOString().slice(0, 10);
         document.getElementById("financeMonth").value = todayStr.slice(0, 7);
         document.getElementById("posStartDate").value = todayStr;
@@ -444,8 +459,15 @@
         window.handleLogout = async () => { await signOut(auth); };
 
         function startListeners() {
-            onSnapshot(collection(db, "shoes"), (s) => { allShoes = s.docs.map(d => ({ id: d.id, ...d.data() })); populateSelects(); renderAll(); });
-            onSnapshot(collection(db, "members"), (s) => { allMembers = s.docs.map(d => ({ id: d.id, ...d.data() })); populateSelects(); });
+            onSnapshot(collection(db, "shoes"), (s) => {
+                allShoes = s.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderPosCatalog();
+                renderAll();
+            });
+            onSnapshot(collection(db, "members"), (s) => {
+                allMembers = s.docs.map(d => ({ id: d.id, ...d.data() }));
+                document.getElementById("posMemberSelect").innerHTML = `<option value="">-- Customer Baru / Umum --</option>` + allMembers.map(m => `<option value="${m.id}" data-name="${m.name}" data-phone="${m.phone}">${m.name} (${m.phone})</option>`).join("");
+            });
             onSnapshot(collection(db, "transactions"), (s) => {
                 allTransactions = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
                 renderAll();
@@ -456,10 +478,52 @@
             });
         }
 
-        function populateSelects() {
-            document.getElementById("posShoeSelect").innerHTML = `<option value="">-- Pilih Sepatu --</option>` + allShoes.map(s => `<option value="${s.id}" data-price="${s.price || 0}" data-name="${s.name}">${s.name} [${s.status || 'Tersedia'}] (${rp(s.price)}/hari)</option>`).join("");
-            document.getElementById("posMemberSelect").innerHTML = `<option value="">-- Customer Baru / Umum --</option>` + allMembers.map(m => `<option value="${m.id}" data-name="${m.name}" data-phone="${m.phone}">${m.name} (${m.phone})</option>`).join("");
-        }
+        // ==================== KATALOG FOTO DI KASIR ====================
+        window.renderPosCatalog = () => {
+            const q = (document.getElementById("posShoeSearch").value || "").toLowerCase();
+            const grid = document.getElementById("posCatalogGrid");
+            const filtered = allShoes.filter(s => (s.name || "").toLowerCase().includes(q) || (s.category || "").toLowerCase().includes(q));
+            if (!filtered.length) {
+                grid.innerHTML = `<p class="col-span-full text-center text-xs text-plum-500 py-4">Sepatu tidak ditemukan.</p>`;
+                return;
+            }
+            grid.innerHTML = filtered.map(s => {
+                const isSelected = selectedShoe && selectedShoe.id === s.id;
+                const img = s.image || "https://placehold.co/300x300/EAE4EF/3E2F4C?text=GB";
+                const status = s.status || "Tersedia";
+                const badgeColor = status === "Tersedia" ? "bg-emerald-100 text-emerald-800" : status === "Disewa" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-700";
+                return `
+                <button type="button" onclick="selectPosShoe('${s.id}')" class="text-left rounded-xl p-2 border transition-all bg-cream-50 hover:border-plum-400 ${isSelected ? 'ring-2 ring-plum-700 border-plum-700 bg-plum-50' : 'border-cream-200'}">
+                    <div class="relative aspect-square rounded-lg overflow-hidden mb-1.5 bg-cream-100">
+                        <img src="${img}" alt="${s.name}" class="w-full h-full object-cover">
+                        <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeColor}">${status}</span>
+                        ${isSelected ? `<span class="absolute top-1 right-1 w-5 h-5 rounded-full bg-plum-700 text-white text-[10px] font-bold flex items-center justify-center">✓</span>` : ''}
+                    </div>
+                    <p class="text-[11px] font-bold text-plum-900 truncate">${s.name}</p>
+                    <p class="text-[10px] text-plum-600">${rp(s.price)}/hari</p>
+                </button>`;
+            }).join("");
+        };
+
+        window.selectPosShoe = (id) => {
+            selectedShoe = allShoes.find(s => s.id === id) || null;
+            if (!selectedShoe) return;
+            document.getElementById("posShoeId").value = selectedShoe.id;
+            document.getElementById("posSelImg").src = selectedShoe.image || "https://placehold.co/100x100/EAE4EF/3E2F4C?text=GB";
+            document.getElementById("posSelName").textContent = selectedShoe.name;
+            document.getElementById("posSelPrice").textContent = `${rp(selectedShoe.price)} / hari • Status: ${selectedShoe.status || 'Tersedia'}`;
+            document.getElementById("posSelectedPreview").classList.remove("hidden");
+            window.renderPosCatalog();
+            window.onPosShoeOrDateChange();
+        };
+
+        window.clearPosShoe = () => {
+            selectedShoe = null;
+            document.getElementById("posShoeId").value = "";
+            document.getElementById("posSelectedPreview").classList.add("hidden");
+            document.getElementById("conflictWarningBox").classList.add("hidden");
+            window.renderPosCatalog();
+        };
 
         window.fillMemberData = () => {
             const opt = document.getElementById("posMemberSelect").selectedOptions[0];
@@ -467,22 +531,20 @@
         };
 
         window.onPosShoeOrDateChange = () => {
-            const shoeId = document.getElementById("posShoeSelect").value;
             const start = document.getElementById("posStartDate").value;
             const end = document.getElementById("posEndDate").value;
-            const opt = document.getElementById("posShoeSelect").selectedOptions[0];
-            if (opt && opt.value && start && end) {
+            if (selectedShoe && start && end) {
                 const days = daysBetween(start, end);
-                const total = Number(opt.dataset.price || 0) * days;
+                const total = Number(selectedShoe.price || 0) * days;
                 document.getElementById("posDaysLabel").textContent = `Durasi: ${days} hari`;
                 document.getElementById("posTotal").value = total;
                 if (document.getElementById("posPayStatus").value === "Lunas") document.getElementById("posPaid").value = total;
                 window.calcRemaining();
             }
             const box = document.getElementById("conflictWarningBox");
-            if (!shoeId || !start || !end) { box.classList.add("hidden"); return; }
+            if (!selectedShoe || !start || !end) { box.classList.add("hidden"); return; }
             const warnings = [];
-            allTransactions.filter(t => t.shoeId === shoeId && t.orderStatus !== "Selesai").forEach(t => {
+            allTransactions.filter(t => t.shoeId === selectedShoe.id && t.orderStatus !== "Selesai").forEach(t => {
                 const overlaps = start <= t.endDate && end >= t.startDate;
                 const diffBefore = Math.round((new Date(t.startDate) - new Date(end)) / 86400000);
                 if (overlaps) warnings.push({ level: "red", text: `⚠️ BENTROK! Sepatu sudah di-booking/disewa <strong>${t.customerName}</strong> tgl <strong>${t.startDate} s/d ${t.endDate}</strong> (${t.payStatus}).` });
@@ -499,8 +561,8 @@
 
         window.saveTransaction = async (e) => {
             e.preventDefault();
+            if (!selectedShoe) { alert("Pilih sepatu dari katalog gambar terlebih dahulu!"); return; }
             const btn = document.getElementById("btnSavePos"); btn.disabled = true; btn.textContent = "Menyimpan...";
-            const shoeOpt = document.getElementById("posShoeSelect").selectedOptions[0];
             const memberId = document.getElementById("posMemberSelect").value;
             const total = Number(document.getElementById("posTotal").value || 0);
             const paid = Number(document.getElementById("posPaid").value || 0);
@@ -508,7 +570,7 @@
             const payload = {
                 memberId, customerName: document.getElementById("posName").value.trim(),
                 customerPhone: document.getElementById("posPhone").value.trim(),
-                shoeId: shoeOpt.value, shoeName: shoeOpt.dataset.name,
+                shoeId: selectedShoe.id, shoeName: selectedShoe.name,
                 size: document.getElementById("posSize").value.trim(),
                 guarantee: document.getElementById("posGuarantee").value.trim(),
                 startDate: document.getElementById("posStartDate").value,
@@ -522,7 +584,11 @@
                 if (memberId) await updateDoc(doc(db, "members", memberId), { stamps: increment(1) });
                 const waMsg = `Halo *${payload.customerName}*, terima kasih telah sewa di *Gallery Bunda Sewa Sepatu*!\n\n• Sepatu: ${payload.shoeName} (Size ${payload.size || '-'})\n• Tanggal: ${payload.startDate} s/d ${payload.endDate}\n• Total: ${rp(payload.total)}\n• Dibayar: ${rp(payload.paid)} (${payload.payStatus})\n• Sisa: ${rp(payload.remaining)}\n\nSampai jumpa!`;
                 if (confirm("Transaksi tersimpan! Kirim nota ke WhatsApp customer?")) window.open(`https://wa.me/${cleanPhone(payload.customerPhone)}?text=${encodeURIComponent(waMsg)}`, "_blank");
-                document.getElementById("posForm").reset(); document.getElementById("conflictWarningBox").classList.add("hidden"); window.switchTab("bookings");
+                document.getElementById("posForm").reset();
+                window.clearPosShoe();
+                document.getElementById("posStartDate").value = todayStr;
+                document.getElementById("posEndDate").value = todayStr;
+                window.switchTab("bookings");
             } catch (err) { alert("Gagal: " + err.message); }
             finally { btn.disabled = false; btn.textContent = "Simpan Transaksi"; }
         };
@@ -534,6 +600,21 @@
             if (newStatus === "Selesai") await updateDoc(doc(db, "shoes", shoeId), { status: "Harus Dibersihkan" });
         };
         window.deleteTx = async (id) => { if (confirm("Hapus catatan transaksi ini?")) await deleteDoc(doc(db, "transactions", id)); };
+
+        // ==================== TOMBOL WHATSAPP PINTAR ====================
+        window.sendWaRemind = (phone, name, shoe, start, end, remaining, type) => {
+            let msg = `Halo kak *${name}*, kami dari *Gallery Bunda Sewa Sepatu* 😊`;
+            if (type === "ambil") {
+                msg += `\n\nSekadar mengingatkan untuk jadwal *pengambilan* sewa sepatu *${shoe}* pada tanggal *${start}* ya kak.`;
+                if (remaining > 0) msg += `\nSisa pelunasan: *${rp(remaining)}*.`;
+                msg += `\n\nDitunggu kedatangannya!`;
+            } else if (type === "kembali") {
+                msg += `\n\nSekadar mengingatkan untuk jadwal *pengembalian* sepatu *${shoe}* pada tanggal *${end}* ya kak. Terima kasih!`;
+            } else if (type === "lunas") {
+                msg += `\n\nMenginfokan untuk pesanan sepatu *${shoe}* (${start} s/d ${end}) masih ada sisa pelunasan sebesar *${rp(remaining)}*. Terima kasih!`;
+            }
+            window.open(`https://wa.me/${cleanPhone(phone)}?text=${encodeURIComponent(msg)}`, "_blank");
+        };
 
         // ==================== STOK & KONDISI ====================
         window.toggleAddStockModal = () => document.getElementById("addStockModal").classList.toggle("hidden");
@@ -639,7 +720,10 @@
             const el = document.getElementById("bookingsList");
             const list = allTransactions.filter(t => bookingFilter === "Semua" ? true : bookingFilter === "BelumLunas" ? t.payStatus === "DP" : t.orderStatus === bookingFilter);
             if (!list.length) { el.innerHTML = `<div class="text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Belum ada data pada filter ini.</div>`; return; }
-            el.innerHTML = list.map(t => `
+            el.innerHTML = list.map(t => {
+                const safeName = (t.customerName || "").replace(/'/g, "\\'");
+                const safeShoe = (t.shoeName || "").replace(/'/g, "\\'");
+                return `
                 <div class="bg-[#FBF9F6] rounded-2xl p-4 border border-cream-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="space-y-1">
                         <div class="flex flex-wrap items-center gap-1.5">
@@ -650,12 +734,17 @@
                         <p class="text-xs text-plum-700">Atas nama: <strong>${t.customerName}</strong> (${t.customerPhone}) • 📅 <strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong></p>
                     </div>
                     <div class="flex flex-wrap gap-1.5 shrink-0">
+                        ${t.orderStatus === 'Booking' ? `<button onclick="sendWaRemind('${t.customerPhone}','${safeName}','${safeShoe}','${t.startDate}','${t.endDate}',${t.remaining || 0},'ambil')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">WA Ingatkan Ambil</button>` : ''}
+                        ${t.orderStatus === 'Disewa' ? `<button onclick="sendWaRemind('${t.customerPhone}','${safeName}','${safeShoe}','${t.startDate}','${t.endDate}',${t.remaining || 0},'kembali')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">WA Ingatkan Kembali</button>` : ''}
+                        ${t.payStatus === 'DP' ? `<button onclick="sendWaRemind('${t.customerPhone}','${safeName}','${safeShoe}','${t.startDate}','${t.endDate}',${t.remaining || 0},'lunas')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">WA Pelunasan</button>` : ''}
+                        ${t.orderStatus === 'Selesai' ? `<button onclick="sendWaRemind('${t.customerPhone}','${safeName}','${safeShoe}','${t.startDate}','${t.endDate}',0,'umum')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Chat WA</button>` : ''}
                         ${t.payStatus === 'DP' ? `<button onclick="markPaid('${t.id}', ${t.total})" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">Lunaskan</button>` : ''}
                         ${t.orderStatus === 'Booking' ? `<button onclick="markStatus('${t.id}', '${t.shoeId}', 'Disewa')" class="px-3 py-1.5 rounded-lg bg-plum-700 text-cream-50 text-xs font-semibold">Diambil</button>` : ''}
                         ${t.orderStatus === 'Disewa' ? `<button onclick="markStatus('${t.id}', '${t.shoeId}', 'Selesai')" class="px-3 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-semibold">Kembali (Perlu Cuci)</button>` : ''}
                         <button onclick="deleteTx('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">Hapus</button>
                     </div>
-                </div>`).join("");
+                </div>`;
+            }).join("");
         }
 
         function renderStock() {
