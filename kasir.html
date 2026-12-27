@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir & Operasional - Gallery Bunda Sewa Sepatu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+                    colors: {
+                        cream: { 50: '#F9F6F2', 100: '#F3EDE4', 200: '#E8DFD3', 300: '#D9CDBE' },
+                        plum: { 50: '#F5F2F7', 100: '#EAE4EF', 200: '#D8CEE2', 300: '#BBAAC9', 400: '#9A84AD', 500: '#7D6691', 600: '#654F78', 700: '#513E62', 800: '#3E2F4C', 900: '#2E2239' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream-50 text-plum-900 font-sans antialiased min-h-screen">
+
+    <!-- ==================== HALAMAN LOGIN ADMIN ==================== -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-cream-100 via-cream-50 to-plum-100">
+        <div class="bg-[#FBF9F6] rounded-3xl max-w-md w-full p-7 shadow-xl border border-cream-200">
+            <div class="text-center mb-6">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-plum-700 text-cream-50 flex items-center justify-center mb-3">
+                    <i data-lucide="calculator" class="w-6 h-6"></i>
+                </div>
+                <h1 class="font-serif text-2xl font-bold text-plum-900">Kasir & Operasional</h1>
+                <p class="text-xs text-plum-600 mt-1">Gallery Bunda Sewa Sepatu • Khusus Admin</p>
+            </div>
+            <form onsubmit="handleEmailLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-plum-800 mb-1">Email Admin</label>
+                    <input type="email" id="loginEmail" required placeholder="admin@gallerybunda.com" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-plum-800 mb-1">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
+                </div>
+                <p id="loginErr" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
+                <button type="submit" id="btnLogin" class="w-full py-3 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-sm font-semibold transition-colors">Masuk ke Sistem</button>
+            </form>
+            <div class="relative my-5">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-cream-200"></div></div>
+                <div class="relative flex justify-center text-xs"><span class="bg-[#FBF9F6] px-2 text-plum-500">atau</span></div>
+            </div>
+            <button onclick="handleGoogleLogin()" class="w-full py-2.5 rounded-xl bg-white border border-cream-300 hover:bg-plum-50 text-plum-900 text-sm font-semibold transition-colors">Masuk dengan Google</button>
+        </div>
+    </div>
+
+    <!-- ==================== APLIKASI UTAMA (SETELAH LOGIN) ==================== -->
+    <div id="mainApp" class="hidden min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="sticky top-0 z-40 bg-plum-900 text-cream-50 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-plum-700 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                    <div class="leading-tight">
+                        <span class="font-serif text-base sm:text-lg font-bold block">Gallery Bunda</span>
+                        <span class="text-[10px] text-plum-200 tracking-wider uppercase block">Sistem Kasir & Booking</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleNotifModal()" class="relative p-2 rounded-xl bg-plum-800 hover:bg-plum-700 transition-colors" title="Pengingat & Notifikasi">
+                        <i data-lucide="bell" class="w-4 h-4"></i>
+                        <span id="notifBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <a href="index.html" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-plum-800 hover:bg-plum-700 text-xs font-medium">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Katalog
+                    </a>
+                    <button onclick="handleLogout()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-700/90 hover:bg-rose-700 text-xs font-semibold">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Navigation Tabs -->
+            <div class="bg-plum-800/90 border-t border-plum-700/60">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto text-xs font-semibold">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab px-4 py-3 border-b-2 border-cream-50 text-cream-50 whitespace-nowrap">Ringkasan</button>
+                    <button onclick="switchTab('pos')" data-tab="pos" class="nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">+ Kasir / Booking</button>
+                    <button onclick="switchTab('bookings')" data-tab="bookings" class="nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Jadwal & Booking</button>
+                    <button onclick="switchTab('finance')" data-tab="finance" class="nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Keuangan & Export</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+            <!-- TAB 1: RINGKASAN -->
+            <section id="tab-dashboard" class="space-y-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-[#FBF9F6] rounded-2xl p-4 border border-cream-200 shadow-sm">
+                        <p class="text-[11px] font-semibold text-plum-500 uppercase">Omzet Bulan Ini</p>
+                        <p id="statOmzet" class="font-serif text-xl sm:text-2xl font-bold text-plum-900 mt-1">Rp 0</p>
+                    </div>
+                    <div class="bg-[#FBF9F6] rounded-2xl p-4 border border-cream-200 shadow-sm">
+                        <p class="text-[11px] font-semibold text-rose-600 uppercase">Pengeluaran Bulan Ini</p>
+                        <p id="statExpense" class="font-serif text-xl sm:text-2xl font-bold text-rose-700 mt-1">Rp 0</p>
+                    </div>
+                    <div class="bg-[#FBF9F6] rounded-2xl p-4 border border-cream-200 shadow-sm">
+                        <p class="text-[11px] font-semibold text-emerald-700 uppercase">Laba Bersih</p>
+                        <p id="statProfit" class="font-serif text-xl sm:text-2xl font-bold text-emerald-700 mt-1">Rp 0</p>
+                    </div>
+                    <div class="bg-[#FBF9F6] rounded-2xl p-4 border border-cream-200 shadow-sm">
+                        <p class="text-[11px] font-semibold text-plum-500 uppercase">Booking & Sewa Aktif</p>
+                        <p id="statActive" class="font-serif text-xl sm:text-2xl font-bold text-plum-900 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Pengingat Terdekat -->
+                <div class="bg-[#FBF9F6] rounded-2xl p-5 border border-cream-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-serif text-lg font-bold text-plum-900 flex items-center gap-2"><i data-lucide="bell-ring" class="w-5 h-5 text-plum-500"></i> Pengingat Operasional</h2>
+                        <button onclick="requestBrowserNotif()" class="text-xs font-semibold text-plum-600 hover:underline">Aktifkan Notif Browser</button>
+                    </div>
+                    <div id="dashboardAlerts" class="space-y-2 text-sm text-plum-700">Memuat pengingat...</div>
+                </div>
+            </section>
+
+            <!-- TAB 2: KASIR / BOOKING BARU -->
+            <section id="tab-pos" class="hidden">
+                <div class="bg-[#FBF9F6] rounded-2xl p-5 sm:p-6 border border-cream-200 shadow-sm max-w-3xl mx-auto">
+                    <h2 class="font-serif text-xl font-bold text-plum-900 mb-1">Input Transaksi Kasir / Booking</h2>
+                    <p class="text-xs text-plum-600 mb-5">Sistem otomatis mengecek bentrok jadwal jika sepatu sudah di-booking untuk tanggal lain.</p>
+
+                    <form id="posForm" onsubmit="saveTransaction(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Pilih dari Member (Opsional)</label>
+                                <select id="posMemberSelect" onchange="fillMemberData()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                                    <option value="">-- Customer Baru / Umum --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Nama Penyewa *</label>
+                                <input type="text" id="posName" required placeholder="Contoh: Rani" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Nomor WhatsApp *</label>
+                                <input type="tel" id="posPhone" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Status Transaksi *</label>
+                                <select id="posOrderStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                                    <option value="Booking">Booking (Ambil Nanti)</option>
+                                    <option value="Disewa">Sedang Disewa (Langsung Ambil)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-cream-200">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Pilih Sepatu *</label>
+                                <select id="posShoeSelect" required onchange="onPosShoeOrDateChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                                    <option value="">-- Pilih Sepatu --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Ukuran</label>
+                                <input type="text" id="posSize" placeholder="Contoh: 38" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Jaminan</label>
+                                <input type="text" id="posGuarantee" placeholder="Contoh: KTP Asli / Deposit" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Tanggal Ambil / Sewa *</label>
+                                <input type="date" id="posStartDate" required onchange="onPosShoeOrDateChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Tanggal Kembali *</label>
+                                <input type="date" id="posEndDate" required onchange="onPosShoeOrDateChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                            </div>
+                        </div>
+
+                        <!-- Banner Peringatan Bentrok / Dekat Jadwal Booking -->
+                        <div id="conflictWarningBox" class="hidden rounded-xl p-3.5 text-xs border space-y-1"></div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-cream-200">
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Total Harga Sewa (Rp)</label>
+                                <input type="number" id="posTotal" required min="0" oninput="calcRemaining()" class="w-full px-3.5 py-2.5 rounded-xl bg-plum-50 border border-plum-200 text-sm font-bold text-plum-900">
+                                <p id="posDaysLabel" class="text-[10px] text-plum-500 mt-1">Durasi: 0 hari</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Status Pembayaran *</label>
+                                <select id="posPayStatus" onchange="toggleDpField()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                                    <option value="Lunas">Lunas</option>
+                                    <option value="DP">DP (Belum Lunas)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Nominal Dibayar (Rp)</label>
+                                <input type="number" id="posPaid" required min="0" oninput="calcRemaining()" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                                <p id="posRemainingLabel" class="text-[10px] text-rose-600 mt-1">Sisa: Rp 0</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-cream-200">
+                            <button type="submit" id="btnSavePos" class="px-6 py-3 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-sm font-semibold shadow-md">Simpan Transaksi</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 3: JADWAL & DAFTAR BOOKING -->
+            <section id="tab-bookings" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-serif text-xl font-bold text-plum-900">Daftar Booking & Jadwal Sewa</h2>
+                    <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                        <button onclick="setBookingFilter('Semua')" data-bf="Semua" class="bf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50">Semua</button>
+                        <button onclick="setBookingFilter('Booking')" data-bf="Booking" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Booking</button>
+                        <button onclick="setBookingFilter('Disewa')" data-bf="Disewa" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Sedang Disewa</button>
+                        <button onclick="setBookingFilter('BelumLunas')" data-bf="BelumLunas" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Belum Lunas</button>
+                        <button onclick="setBookingFilter('Selesai')" data-bf="Selesai" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Selesai</button>
+                    </div>
+                </div>
+                <div id="bookingsList" class="space-y-3"></div>
+            </section>
+
+            <!-- TAB 4: KEUANGAN & EXPORT -->
+            <section id="tab-finance" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-serif text-xl font-bold text-plum-900">Keuangan & Pengeluaran</h2>
+                    <div class="flex items-center gap-2">
+                        <input type="month" id="financeMonth" onchange="renderFinance()" class="px-3 py-2 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs font-semibold">
+                        <button onclick="exportCsv()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+                            <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Form Tambah Pengeluaran -->
+                <form onsubmit="saveExpense(event)" class="bg-[#FBF9F6] rounded-2xl p-5 border border-cream-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-plum-800 mb-1">Catatan Pengeluaran</label>
+                        <input type="text" id="expNote" required placeholder="Contoh: Sabun cuci sepatu / Sol" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-plum-800 mb-1">Nominal (Rp)</label>
+                        <input type="number" id="expAmount" required min="1" placeholder="25000" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-sm">
+                    </div>
+                    <button type="submit" class="py-2.5 px-4 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold">+ Catat Pengeluaran</button>
+                </form>
+
+                <div class="bg-[#FBF9F6] rounded-2xl p-5 border border-cream-200">
+                    <h3 class="font-serif text-base font-bold text-plum-900 mb-3">Riwayat Pengeluaran Bulan Ini</h3>
+                    <div id="expensesList" class="space-y-2"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL NOTIFIKASI / PENGINGAT -->
+    <div id="notifModal" class="fixed inset-0 z-50 hidden bg-plum-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#FBF9F6] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cream-200 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-lg font-bold text-plum-900">Pusat Pengingat Hari Ini</h3>
+                <button onclick="toggleNotifModal()" class="p-1.5 rounded-full hover:bg-plum-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="notifModalList" class="overflow-y-auto space-y-2.5 text-sm"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAlwh0JE-8c9o2WNbAIAsrI-v3EcKUdLxc",
+            authDomain: "gallery-bunda-d41e8.firebaseapp.com",
+            projectId: "gallery-bunda-d41e8",
+            storageBucket: "gallery-bunda-d41e8.firebasestorage.app",
+            messagingSenderId: "17088663847",
+            appId: "1:17088663847:web:747007ae1f89b830505902",
+            measurementId: "G-GF299QWYZD"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        let allShoes = [], allMembers = [], allTransactions = [], allExpenses = [];
+        let bookingFilter = "Semua";
+        const todayStr = new Date().toISOString().slice(0, 10);
+        document.getElementById("financeMonth").value = todayStr.slice(0, 7);
+        document.getElementById("posStartDate").value = todayStr;
+        document.getElementById("posEndDate").value = todayStr;
+        lucide.createIcons();
+
+        const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+        const cleanPhone = (p) => (p || "").replace(/\D/g, "").replace(/^0/, "62");
+        const daysBetween = (a, b) => Math.max(1, Math.round((new Date(b) - new Date(a)) / 86400000) + 1);
+
+        // Auth
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById("loginScreen").classList.add("hidden");
+                document.getElementById("mainApp").classList.remove("hidden");
+                startListeners();
+            } else {
+                document.getElementById("loginScreen").classList.remove("hidden");
+                document.getElementById("mainApp").classList.add("hidden");
+            }
+            lucide.createIcons();
+        });
+
+        window.handleEmailLogin = async (e) => {
+            e.preventDefault();
+            try { await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value); }
+            catch (err) { const el = document.getElementById("loginErr"); el.textContent = "Login gagal: " + err.message; el.classList.remove("hidden"); }
+        };
+        window.handleGoogleLogin = async () => { try { await signInWithPopup(auth, googleProvider); } catch (err) { alert(err.message); } };
+        window.handleLogout = async () => { await signOut(auth); };
+
+        function startListeners() {
+            onSnapshot(collection(db, "shoes"), (s) => { allShoes = s.docs.map(d => ({ id: d.id, ...d.data() })); populateSelects(); });
+            onSnapshot(collection(db, "members"), (s) => { allMembers = s.docs.map(d => ({ id: d.id, ...d.data() })); populateSelects(); });
+            onSnapshot(collection(db, "transactions"), (s) => {
+                allTransactions = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
+                renderAll();
+            });
+            onSnapshot(collection(db, "expenses"), (s) => {
+                allExpenses = s.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            });
+        }
+
+        function populateSelects() {
+            const shoeSel = document.getElementById("posShoeSelect");
+            shoeSel.innerHTML = `<option value="">-- Pilih Sepatu --</option>` + allShoes.map(s => `<option value="${s.id}" data-price="${s.price || 0}" data-name="${s.name}">${s.name} (${rp(s.price)}/hari)</option>`).join("");
+            const memSel = document.getElementById("posMemberSelect");
+            memSel.innerHTML = `<option value="">-- Customer Baru / Umum --</option>` + allMembers.map(m => `<option value="${m.id}" data-name="${m.name}" data-phone="${m.phone}">${m.name} (${m.phone})</option>`).join("");
+        }
+
+        window.fillMemberData = () => {
+            const opt = document.getElementById("posMemberSelect").selectedOptions[0];
+            if (opt && opt.value) {
+                document.getElementById("posName").value = opt.dataset.name;
+                document.getElementById("posPhone").value = opt.dataset.phone;
+            }
+        };
+
+        // Cek Bentrok / Dekat Jadwal Booking
+        window.onPosShoeOrDateChange = () => {
+            const shoeId = document.getElementById("posShoeSelect").value;
+            const start = document.getElementById("posStartDate").value;
+            const end = document.getElementById("posEndDate").value;
+            const opt = document.getElementById("posShoeSelect").selectedOptions[0];
+
+            if (opt && opt.value && start && end) {
+                const days = daysBetween(start, end);
+                const total = Number(opt.dataset.price || 0) * days;
+                document.getElementById("posDaysLabel").textContent = `Durasi: ${days} hari`;
+                document.getElementById("posTotal").value = total;
+                if (document.getElementById("posPayStatus").value === "Lunas") document.getElementById("posPaid").value = total;
+                window.calcRemaining();
+            }
+
+            const box = document.getElementById("conflictWarningBox");
+            if (!shoeId || !start || !end) { box.classList.add("hidden"); return; }
+
+            const warnings = [];
+            const activeForShoe = allTransactions.filter(t => t.shoeId === shoeId && t.orderStatus !== "Selesai");
+            activeForShoe.forEach(t => {
+                const overlaps = start <= t.endDate && end >= t.startDate;
+                const diffBefore = Math.round((new Date(t.startDate) - new Date(end)) / 86400000);
+                if (overlaps) {
+                    warnings.push({ level: "red", text: `⚠️ BENTROK! Sepatu sudah di-booking/disewa atas nama <strong>${t.customerName}</strong> pada <strong>${t.startDate} s/d ${t.endDate}</strong> (Status: ${t.payStatus}).` });
+                } else if (diffBefore >= 0 && diffBefore <= 7) {
+                    warnings.push({ level: "amber", text: `⏰ PENGINGAT: Sepatu ini akan disewa oleh <strong>${t.customerName}</strong> pada <strong>${t.startDate}</strong> (${diffBefore === 0 ? 'hari yang sama saat kembali!' : diffBefore + ' hari setelah kembali'}). Pastikan kembali tepat waktu & dicuci.` });
+                }
+            });
+
+            if (warnings.length === 0) { box.classList.add("hidden"); return; }
+            const hasRed = warnings.some(w => w.level === "red");
+            box.className = hasRed ? "rounded-xl p-3.5 text-xs border bg-rose-50 border-rose-300 text-rose-800 space-y-1" : "rounded-xl p-3.5 text-xs border bg-amber-50 border-amber-300 text-amber-900 space-y-1";
+            box.innerHTML = warnings.map(w => `<p>${w.text}</p>`).join("");
+            box.classList.remove("hidden");
+        };
+
+        window.toggleDpField = () => {
+            if (document.getElementById("posPayStatus").value === "Lunas") document.getElementById("posPaid").value = document.getElementById("posTotal").value;
+            window.calcRemaining();
+        };
+        window.calcRemaining = () => {
+            const total = Number(document.getElementById("posTotal").value || 0);
+            const paid = Number(document.getElementById("posPaid").value || 0);
+            document.getElementById("posRemainingLabel").textContent = `Sisa: ${rp(Math.max(0, total - paid))}`;
+        };
+
+        window.saveTransaction = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById("btnSavePos"); btn.disabled = true; btn.textContent = "Menyimpan...";
+            const shoeOpt = document.getElementById("posShoeSelect").selectedOptions[0];
+            const memberId = document.getElementById("posMemberSelect").value;
+            const total = Number(document.getElementById("posTotal").value || 0);
+            const paid = Number(document.getElementById("posPaid").value || 0);
+            const orderStatus = document.getElementById("posOrderStatus").value;
+
+            const payload = {
+                memberId, customerName: document.getElementById("posName").value.trim(),
+                customerPhone: document.getElementById("posPhone").value.trim(),
+                shoeId: shoeOpt.value, shoeName: shoeOpt.dataset.name,
+                size: document.getElementById("posSize").value.trim(),
+                guarantee: document.getElementById("posGuarantee").value.trim(),
+                startDate: document.getElementById("posStartDate").value,
+                endDate: document.getElementById("posEndDate").value,
+                total, paid, remaining: Math.max(0, total - paid),
+                payStatus: paid >= total ? "Lunas" : "DP",
+                orderStatus, createdAt: serverTimestamp()
+            };
+
+            try {
+                await addDoc(collection(db, "transactions"), payload);
+                if (orderStatus === "Disewa") await updateDoc(doc(db, "shoes", payload.shoeId), { status: "Disewa" });
+                if (memberId) await updateDoc(doc(db, "members", memberId), { stamps: increment(1) });
+
+                const waMsg = `Halo *${payload.customerName}*, terima kasih telah booking di *Gallery Bunda Sewa Sepatu*!\n\n• Sepatu: ${payload.shoeName} (Size ${payload.size || '-'})\n• Tanggal: ${payload.startDate} s/d ${payload.endDate}\n• Total: ${rp(payload.total)}\n• Dibayar: ${rp(payload.paid)} (${payload.payStatus})\n• Sisa: ${rp(payload.remaining)}\n\nSampai jumpa di tanggal pengambilan!`;
+                if (confirm("Transaksi tersimpan! Kirim nota ke WhatsApp customer sekarang?")) {
+                    window.open(`https://wa.me/${cleanPhone(payload.customerPhone)}?text=${encodeURIComponent(waMsg)}`, "_blank");
+                }
+                document.getElementById("posForm").reset();
+                document.getElementById("conflictWarningBox").classList.add("hidden");
+                window.switchTab("bookings");
+            } catch (err) { alert("Gagal menyimpan: " + err.message); }
+            finally { btn.disabled = false; btn.textContent = "Simpan Transaksi"; }
+        };
+
+        window.markPaid = async (id, total) => {
+            if (!confirm("Tandai transaksi ini sebagai LUNAS?")) return;
+            await updateDoc(doc(db, "transactions", id), { paid: total, remaining: 0, payStatus: "Lunas" });
+        };
+        window.markStatus = async (id, shoeId, newStatus) => {
+            await updateDoc(doc(db, "transactions", id), { orderStatus: newStatus });
+            if (newStatus === "Disewa") await updateDoc(doc(db, "shoes", shoeId), { status: "Disewa" });
+            if (newStatus === "Selesai") await updateDoc(doc(db, "shoes", shoeId), { status: "Tersedia" });
+        };
+        window.deleteTx = async (id) => { if (confirm("Hapus catatan transaksi ini?")) await deleteDoc(doc(db, "transactions", id)); };
+
+        window.saveExpense = async (e) => {
+            e.preventDefault();
+            await addDoc(collection(db, "expenses"), {
+                note: document.getElementById("expNote").value.trim(),
+                amount: Number(document.getElementById("expAmount").value),
+                date: todayStr, createdAt: serverTimestamp()
+            });
+            e.target.reset();
+        };
+
+        window.switchTab = (tab) => {
+            ["dashboard", "pos", "bookings", "finance"].forEach(t => document.getElementById(`tab-${t}`).classList.add("hidden"));
+            document.getElementById(`tab-${tab}`).classList.remove("hidden");
+            document.querySelectorAll(".nav-tab").forEach(btn => {
+                btn.className = btn.dataset.tab === tab
+                    ? "nav-tab px-4 py-3 border-b-2 border-cream-50 text-cream-50 whitespace-nowrap"
+                    : "nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap";
+            });
+        };
+        window.setBookingFilter = (f) => {
+            bookingFilter = f;
+            document.querySelectorAll(".bf-btn").forEach(btn => {
+                btn.className = btn.dataset.bf === f ? "bf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50" : "bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800";
+            });
+            renderBookings();
+        };
+        window.toggleNotifModal = () => document.getElementById("notifModal").classList.toggle("hidden");
+        window.requestBrowserNotif = () => {
+            if ("Notification" in window) Notification.requestPermission().then(p => alert(p === "granted" ? "Notifikasi browser aktif!" : "Izin notifikasi ditolak."));
+        };
+
+        function buildAlerts() {
+            const alerts = [];
+            allTransactions.forEach(t => {
+                if (t.orderStatus === "Selesai") return;
+                const diffStart = Math.round((new Date(t.startDate) - new Date(todayStr)) / 86400000);
+                const diffEnd = Math.round((new Date(t.endDate) - new Date(todayStr)) / 86400000);
+                if (t.orderStatus === "Booking" && diffStart <= 3 && diffStart >= 0) {
+                    alerts.push(`⏰ <strong>Siapkan Sepatu:</strong> ${t.shoeName} di-booking <strong>${t.customerName}</strong> (${diffStart === 0 ? 'HARI INI' : 'H-' + diffStart}, tgl ${t.startDate}).`);
+                }
+                if (t.orderStatus === "Disewa" && diffEnd === 0) {
+                    alerts.push(`📦 <strong>Jatuh Tempo Hari Ini:</strong> ${t.shoeName} dari <strong>${t.customerName}</strong> harus kembali hari ini.`);
+                }
+                if (t.orderStatus === "Disewa" && diffEnd < 0) {
+                    alerts.push(`🚨 <strong>TERLAMBAT:</strong> ${t.shoeName} dari <strong>${t.customerName}</strong> lewat ${Math.abs(diffEnd)} hari (tgl kembali ${t.endDate}).`);
+                }
+                if (t.payStatus === "DP") {
+                    alerts.push(`💳 <strong>Belum Lunas:</strong> ${t.customerName} (${t.shoeName}) sisa ${rp(t.remaining)}.`);
+                }
+            });
+            return alerts;
+        }
+
+        function renderAll() {
+            const month = document.getElementById("financeMonth").value;
+            const omzet = allTransactions.filter(t => (t.startDate || "").startsWith(month)).reduce((a, b) => a + Number(b.paid || 0), 0);
+            const exp = allExpenses.filter(e => (e.date || "").startsWith(month)).reduce((a, b) => a + Number(b.amount || 0), 0);
+            document.getElementById("statOmzet").textContent = rp(omzet);
+            document.getElementById("statExpense").textContent = rp(exp);
+            document.getElementById("statProfit").textContent = rp(omzet - exp);
+            document.getElementById("statActive").textContent = allTransactions.filter(t => t.orderStatus !== "Selesai").length;
+
+            const alerts = buildAlerts();
+            const badge = document.getElementById("notifBadge");
+            if (alerts.length > 0) { badge.textContent = alerts.length; badge.classList.remove("hidden"); } else badge.classList.add("hidden");
+            const alertHtml = alerts.length ? alerts.map(a => `<div class="p-3 rounded-xl bg-cream-50 border border-cream-200">${a}</div>`).join("") : `<p class="text-xs text-plum-500">Tidak ada pengingat mendesak hari ini.</p>`;
+            document.getElementById("dashboardAlerts").innerHTML = alertHtml;
+            document.getElementById("notifModalList").innerHTML = alertHtml;
+
+            renderBookings();
+            renderFinance();
+        }
+
+        function renderBookings() {
+            const el = document.getElementById("bookingsList");
+            const list = allTransactions.filter(t => {
+                if (bookingFilter === "Semua") return true;
+                if (bookingFilter === "BelumLunas") return t.payStatus === "DP";
+                return t.orderStatus === bookingFilter;
+            });
+            if (!list.length) { el.innerHTML = `<div class="text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Belum ada data pada filter ini.</div>`; return; }
+            el.innerHTML = list.map(t => `
+                <div class="bg-[#FBF9F6] rounded-2xl p-4 border border-cream-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.orderStatus === 'Selesai' ? 'bg-cream-200 text-plum-700' : t.orderStatus === 'Disewa' ? 'bg-amber-100 text-amber-800' : 'bg-plum-100 text-plum-800'}">${t.orderStatus}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.payStatus === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${t.payStatus}${t.remaining > 0 ? ' (Sisa ' + rp(t.remaining) + ')' : ''}</span>
+                        </div>
+                        <p class="font-bold text-sm text-plum-900">${t.shoeName} ${t.size ? '(Size ' + t.size + ')' : ''}</p>
+                        <p class="text-xs text-plum-700">Atas nama: <strong>${t.customerName}</strong> (${t.customerPhone}) • 📅 <strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong></p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 shrink-0">
+                        ${t.payStatus === 'DP' ? `<button onclick="markPaid('${t.id}', ${t.total})" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">Lunaskan</button>` : ''}
+                        ${t.orderStatus === 'Booking' ? `<button onclick="markStatus('${t.id}', '${t.shoeId}', 'Disewa')" class="px-3 py-1.5 rounded-lg bg-plum-700 text-cream-50 text-xs font-semibold">Diambil</button>` : ''}
+                        ${t.orderStatus === 'Disewa' ? `<button onclick="markStatus('${t.id}', '${t.shoeId}', 'Selesai')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">Selesai / Kembali</button>` : ''}
+                        <button onclick="deleteTx('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">Hapus</button>
+                    </div>
+                </div>`).join("");
+        }
+
+        function renderFinance() {
+            const month = document.getElementById("financeMonth").value;
+            const list = allExpenses.filter(e => (e.date || "").startsWith(month));
+            const el = document.getElementById("expensesList");
+            if (!list.length) { el.innerHTML = `<p class="text-xs text-plum-500">Belum ada pengeluaran di bulan ini.</p>`; return; }
+            el.innerHTML = list.map(e => `<div class="flex justify-between items-center p-3 rounded-xl bg-cream-50 border border-cream-200 text-xs"><div><strong>${e.note}</strong><span class="text-plum-500 block">${e.date}</span></div><span class="font-bold text-rose-700">- ${rp(e.amount)}</span></div>`).join("");
+        }
+
+        window.exportCsv = () => {
+            const rows = [["Tanggal Ambil", "Tanggal Kembali", "Nama", "WA", "Sepatu", "Ukuran", "Status", "Bayar", "Total", "Dibayar", "Sisa"]];
+            allTransactions.forEach(t => rows.push([t.startDate, t.endDate, t.customerName, t.customerPhone, t.shoeName, t.size || "-", t.orderStatus, t.payStatus, t.total, t.paid, t.remaining]));
+            const csv = rows.map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `rekap-gallery-bunda-${todayStr}.csv`; a.click();
+        };
+    </script>
+</body>
+</html>
