@@ -203,7 +203,7 @@
                                 </div>
                                 <button type="button" onclick="clearPosShoe()" class="text-xs font-semibold text-rose-700 hover:underline px-2">Ganti</button>
                             </div>
-                            <div id="posCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-72 overflow-y-auto p-1"></div>
+                            <div id="posCatalogGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-64 overflow-y-auto p-1"></div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-cream-200">
@@ -258,12 +258,14 @@
             <section id="tab-bookings" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="font-serif text-xl font-bold text-plum-900">Daftar Booking & Jadwal Sewa</h2>
-                    <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
                         <button onclick="setBookingFilter('Semua')" data-bf="Semua" class="bf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50">Semua</button>
                         <button onclick="setBookingFilter('Booking')" data-bf="Booking" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Booking</button>
                         <button onclick="setBookingFilter('Disewa')" data-bf="Disewa" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Sedang Disewa</button>
                         <button onclick="setBookingFilter('BelumLunas')" data-bf="BelumLunas" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Belum Lunas</button>
                         <button onclick="setBookingFilter('Selesai')" data-bf="Selesai" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Selesai</button>
+                        <button onclick="exportTransactionsCsv()" class="px-3 py-1.5 rounded-full bg-emerald-700 text-white">Excel (CSV)</button>
+                        <button onclick="printReport('transactions')" class="px-3 py-1.5 rounded-full bg-rose-700 text-white">Save PDF</button>
                     </div>
                 </div>
                 <div id="bookingsList" class="space-y-3"></div>
@@ -296,16 +298,24 @@
                 <div id="membersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </section>
 
-            <!-- TAB 6: STOK & KATALOG (FULL CRUD) -->
-            <section id="tab-stock" class="hidden space-y-5">
+            <!-- TAB 6: STOK & KATALOG (FULL CRUD + RINGKAS + EXPORT) -->
+            <section id="tab-stock" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="font-serif text-xl font-bold text-plum-900">Stok & Katalog Sepatu (Full CRUD)</h2>
-                        <p class="text-xs text-plum-600">Semua perubahan di sini langsung otomatis tampil di website katalog customer.</p>
+                        <h2 class="font-serif text-xl font-bold text-plum-900">Stok & Katalog Sepatu</h2>
+                        <p class="text-xs text-plum-600">Semua perubahan langsung sinkron ke website katalog customer.</p>
                     </div>
-                    <button onclick="openShoeModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold shadow-sm">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Tambah Sepatu Baru
-                    </button>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportStockCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Export Excel
+                        </button>
+                        <button onclick="printReport('stock')" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Save PDF
+                        </button>
+                        <button onclick="openShoeModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Sepatu
+                        </button>
+                    </div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -321,18 +331,27 @@
                     <input type="text" id="stockSearch" oninput="renderStock()" placeholder="Cari sepatu di katalog..." class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
                 </div>
 
-                <!-- Grid Katalog Stok -->
-                <div id="stockList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+                <!-- Grid Katalog Stok Ukuran Ringkas -->
+                <div id="stockList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
             </section>
 
             <!-- TAB 7: KEUANGAN & EXPORT -->
             <section id="tab-finance" class="hidden space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="font-serif text-xl font-bold text-plum-900">Keuangan & Pengeluaran</h2>
-                    <div class="flex items-center gap-2">
+                    <h2 class="font-serif text-xl font-bold text-plum-900">Keuangan, Pembukuan & Save Dokumen</h2>
+                    <div class="flex flex-wrap items-center gap-2">
                         <input type="month" id="financeMonth" onchange="renderFinance()" class="px-3 py-2 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs font-semibold">
-                        <button onclick="exportCsv()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
-                            <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                        <button onclick="exportTransactionsCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Transaksi (CSV)
+                        </button>
+                        <button onclick="exportStockCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Stok (CSV)
+                        </button>
+                        <button onclick="exportExpensesCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Pengeluaran (CSV)
+                        </button>
+                        <button onclick="printReport('finance')" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Save PDF
                         </button>
                     </div>
                 </div>
@@ -432,7 +451,6 @@
                 <div>
                     <label class="block text-xs font-semibold text-plum-800 mb-1">Link URL Foto Sepatu</label>
                     <input type="url" id="smImage" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200">
-                    <p class="text-[10px] text-plum-500 mt-1">Bisa pakai link gambar dari Google Drive / Imgur / Postimages.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-plum-800 mb-1">Deskripsi (Opsional)</label>
@@ -548,7 +566,7 @@
         function startListeners() {
             onSnapshot(collection(db, "shoes"), (s) => {
                 allShoes = s.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderPosCatalog();
+                window.renderPosCatalog();
                 renderAll();
             });
             onSnapshot(collection(db, "members"), (s) => {
@@ -578,14 +596,14 @@
                 const status = s.status || "Tersedia";
                 const badgeColor = status === "Tersedia" ? "bg-emerald-100 text-emerald-800" : status === "Disewa" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-700";
                 return `
-                <button type="button" onclick="selectPosShoe('${s.id}')" class="text-left rounded-xl p-2 border transition-all bg-cream-50 hover:border-plum-400 ${isSelected ? 'ring-2 ring-plum-700 border-plum-700 bg-plum-50' : 'border-cream-200'}">
-                    <div class="relative aspect-square rounded-lg overflow-hidden mb-1.5 bg-cream-100">
+                <button type="button" onclick="selectPosShoe('${s.id}')" class="text-left rounded-xl p-1.5 border transition-all bg-cream-50 hover:border-plum-400 ${isSelected ? 'ring-2 ring-plum-700 border-plum-700 bg-plum-50' : 'border-cream-200'}">
+                    <div class="relative aspect-square rounded-lg overflow-hidden mb-1 bg-cream-100">
                         <img src="${img}" alt="${s.name}" class="w-full h-full object-cover">
-                        <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold ${badgeColor}">${status}</span>
-                        ${isSelected ? `<span class="absolute top-1 right-1 w-5 h-5 rounded-full bg-plum-700 text-white text-[10px] font-bold flex items-center justify-center">✓</span>` : ''}
+                        <span class="absolute top-1 left-1 px-1 py-0.5 rounded text-[8px] font-bold ${badgeColor}">${status}</span>
+                        ${isSelected ? `<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-plum-700 text-white text-[9px] font-bold flex items-center justify-center">✓</span>` : ''}
                     </div>
-                    <p class="text-[11px] font-bold text-plum-900 truncate">${s.name}</p>
-                    <p class="text-[10px] text-plum-600">${rp(s.price)}/hari</p>
+                    <p class="text-[10px] font-bold text-plum-900 truncate">${s.name}</p>
+                    <p class="text-[9px] text-plum-600">${rp(s.price)}/hari</p>
                 </button>`;
             }).join("");
         };
@@ -868,8 +886,8 @@
                 btn.className = btn.dataset.tab === tab ? "nav-tab px-4 py-3 border-b-2 border-cream-50 text-cream-50 whitespace-nowrap" : "nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap";
             });
         };
-        window.setBookingFilter = (f) => { bookingFilter = f; document.querySelectorAll(".bf-btn").forEach(btn => { btn.className = btn.dataset.bf === f ? "bf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50" : "bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800"; }); renderBookings(); };
-        window.setStockFilter = (f) => { stockFilter = f; document.querySelectorAll(".sf-btn").forEach(btn => { btn.className = btn.dataset.sf === f ? "sf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50" : "sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800"; }); renderStock(); };
+        window.setBookingFilter = (f) => { bookingFilter = f; document.querySelectorAll(".bf-btn").forEach(btn => { btn.className = btn.dataset.bf === f ? "bf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50" : "bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800"; }); window.renderBookings(); };
+        window.setStockFilter = (f) => { stockFilter = f; document.querySelectorAll(".sf-btn").forEach(btn => { btn.className = btn.dataset.sf === f ? "sf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50" : "sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800"; }); window.renderStock(); };
         window.toggleNotifModal = () => document.getElementById("notifModal").classList.toggle("hidden");
         window.requestBrowserNotif = () => { if ("Notification" in window) Notification.requestPermission().then(p => alert(p === "granted" ? "Notifikasi browser aktif!" : "Izin ditolak.")); };
 
@@ -915,14 +933,14 @@
             document.getElementById("dashboardAlerts").innerHTML = alertHtml;
             document.getElementById("notifModalList").innerHTML = alertHtml;
 
-            renderBookings();
-            renderCustomers();
-            renderMembers();
-            renderStock();
-            renderFinance();
+            window.renderBookings();
+            window.renderCustomers();
+            window.renderMembers();
+            window.renderStock();
+            window.renderFinance();
         }
 
-        function renderBookings() {
+        window.renderBookings = () => {
             const el = document.getElementById("bookingsList");
             const list = allTransactions.filter(t => bookingFilter === "Semua" ? true : bookingFilter === "BelumLunas" ? t.payStatus === "DP" : t.orderStatus === bookingFilter);
             if (!list.length) { el.innerHTML = `<div class="text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Belum ada data pada filter ini.</div>`; return; }
@@ -952,9 +970,9 @@
                     </div>
                 </div>`;
             }).join("");
-        }
+        };
 
-        function renderCustomers() {
+        window.renderCustomers = () => {
             const q = (document.getElementById("custSearch").value || "").toLowerCase();
             const map = {};
             allTransactions.forEach(t => {
@@ -982,9 +1000,9 @@
                     </div>
                 </div>`;
             }).join("");
-        }
+        };
 
-        function renderMembers() {
+        window.renderMembers = () => {
             const q = (document.getElementById("memberSearch").value || "").toLowerCase();
             const list = allMembers.filter(m => (m.name || "").toLowerCase().includes(q) || (m.phone || "").includes(q));
             const el = document.getElementById("membersList");
@@ -1007,9 +1025,9 @@
                     </div>
                 </div>`;
             }).join("");
-        }
+        };
 
-        function renderStock() {
+        window.renderStock = () => {
             const q = (document.getElementById("stockSearch").value || "").toLowerCase();
             const el = document.getElementById("stockList");
             const list = allShoes.filter(s => {
@@ -1023,45 +1041,102 @@
                 const safeName = (s.name || "").replace(/'/g, "\\'");
                 const sizesTxt = Array.isArray(s.sizes) && s.sizes.length ? s.sizes.map(z => z.size).join(", ") : "-";
                 return `
-                <div class="bg-[#FBF9F6] rounded-2xl overflow-hidden border border-cream-200 shadow-sm flex flex-col">
+                <div class="bg-[#FBF9F6] rounded-xl overflow-hidden border border-cream-200 shadow-sm flex flex-col">
                     <div class="relative aspect-square bg-cream-100">
-                        <img src="${s.image || 'https://placehold.co/400x400/EAE4EF/3E2F4C?text=GB'}" alt="${s.name}" class="w-full h-full object-cover">
-                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum-900/80 text-cream-50">${s.category || '-'}</span>
+                        <img src="${s.image || 'https://placehold.co/300x300/EAE4EF/3E2F4C?text=GB'}" alt="${s.name}" class="w-full h-full object-cover">
+                        <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-plum-900/80 text-cream-50">${s.category || '-'}</span>
                     </div>
-                    <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                    <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
                         <div>
-                            <p class="font-bold text-sm text-plum-900 truncate">${s.name}</p>
-                            <p class="text-xs font-semibold text-plum-700 mt-0.5">${rp(s.price)} / hari</p>
-                            <p class="text-[11px] text-plum-500 mt-0.5">Size: ${sizesTxt} • ${s.gender || '-'}</p>
+                            <p class="font-bold text-xs text-plum-900 truncate" title="${s.name}">${s.name}</p>
+                            <p class="text-[11px] font-semibold text-plum-700">${rp(s.price)}/hari</p>
+                            <p class="text-[10px] text-plum-500 truncate">Sz: ${sizesTxt} • ${s.gender || '-'}</p>
                         </div>
-                        <div class="space-y-2">
-                            <select onchange="updateShoeStatus('${s.id}', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-cream-50 border border-cream-300 text-xs font-semibold text-plum-900">
+                        <div class="space-y-1.5">
+                            <select onchange="updateShoeStatus('${s.id}', this.value)" class="w-full px-1.5 py-1 rounded-lg bg-cream-50 border border-cream-300 text-[10px] font-semibold text-plum-900">
                                 ${statuses.map(st => `<option value="${st}" ${(s.status || 'Tersedia') === st ? 'selected' : ''}>${st}</option>`).join("")}
                             </select>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <button onclick="openShoeModal('${s.id}')" class="py-1.5 rounded-lg bg-plum-100 hover:bg-plum-200 text-plum-900 text-xs font-semibold">Edit</button>
-                                <button onclick="deleteShoe('${s.id}','${safeName}')" class="py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold">Hapus</button>
+                            <div class="grid grid-cols-2 gap-1">
+                                <button onclick="openShoeModal('${s.id}')" class="py-1 rounded-lg bg-plum-100 hover:bg-plum-200 text-plum-900 text-[10px] font-semibold">Edit</button>
+                                <button onclick="deleteShoe('${s.id}','${safeName}')" class="py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[10px] font-semibold">Hapus</button>
                             </div>
                         </div>
                     </div>
                 </div>`;
             }).join("");
-        }
+        };
 
-        function renderFinance() {
+        window.renderFinance = () => {
             const month = document.getElementById("financeMonth").value;
             const list = allExpenses.filter(e => (e.date || "").startsWith(month));
             const el = document.getElementById("expensesList");
             if (!list.length) { el.innerHTML = `<p class="text-xs text-plum-500">Belum ada pengeluaran di bulan ini.</p>`; return; }
             el.innerHTML = list.map(e => `<div class="flex justify-between items-center p-3 rounded-xl bg-cream-50 border border-cream-200 text-xs"><div><span class="inline-block px-2 py-0.5 rounded bg-plum-100 text-plum-800 text-[10px] font-semibold mr-1.5">${e.category || 'Operasional'}</span><strong>${e.note}</strong><span class="text-plum-500 block mt-0.5">${e.date}</span></div><span class="font-bold text-rose-700">- ${rp(e.amount)}</span></div>`).join("");
+        };
+
+        // ==================== EXPORT CSV (EXCEL) & PDF ====================
+        function downloadCsv(filename, rows) {
+            const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
         }
 
-        window.exportCsv = () => {
+        window.exportTransactionsCsv = () => {
             const rows = [["Tanggal Ambil", "Tanggal Kembali", "Nama", "WA", "Sepatu", "Ukuran", "Status", "Bayar", "Diskon%", "Total", "Dibayar", "Sisa"]];
             allTransactions.forEach(t => rows.push([t.startDate, t.endDate, t.customerName, t.customerPhone, t.shoeName, t.size || "-", t.orderStatus, t.payStatus, t.discountPct || 0, t.total, t.paid, t.remaining]));
-            const csv = rows.map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
-            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-            const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `rekap-gallery-bunda-${todayStr}.csv`; a.click();
+            downloadCsv(`transaksi-gallery-bunda-${todayStr}.csv`, rows);
+        };
+
+        window.exportStockCsv = () => {
+            const rows = [["Nama Sepatu", "Kategori", "Gender", "Harga Sewa/Hari", "Ukuran", "Status Kondisi", "Deskripsi"]];
+            allShoes.forEach(s => {
+                const sizesTxt = Array.isArray(s.sizes) && s.sizes.length ? s.sizes.map(z => z.size).join(" / ") : "-";
+                rows.push([s.name, s.category || "-", s.gender || "-", s.price || 0, sizesTxt, s.status || "Tersedia", s.description || ""]);
+            });
+            downloadCsv(`stok-sepatu-gallery-bunda-${todayStr}.csv`, rows);
+        };
+
+        window.exportExpensesCsv = () => {
+            const rows = [["Tanggal", "Kategori", "Catatan", "Nominal (Rp)"]];
+            allExpenses.forEach(e => rows.push([e.date, e.category || "-", e.note, e.amount || 0]));
+            downloadCsv(`pengeluaran-gallery-bunda-${todayStr}.csv`, rows);
+        };
+
+        window.printReport = (type) => {
+            const month = document.getElementById("financeMonth").value;
+            let title = "", tableHtml = "";
+            if (type === "stock") {
+                title = `Laporan Stok Sepatu - Gallery Bunda (${todayStr})`;
+                tableHtml = `<table><thead><tr><th>No</th><th>Nama Sepatu</th><th>Kategori</th><th>Gender</th><th>Ukuran</th><th>Harga/Hari</th><th>Status</th></tr></thead><tbody>` +
+                    allShoes.map((s, i) => `<tr><td>${i + 1}</td><td>${s.name}</td><td>${s.category || '-'}</td><td>${s.gender || '-'}</td><td>${Array.isArray(s.sizes) ? s.sizes.map(z => z.size).join(", ") : '-'}</td><td>${rp(s.price)}</td><td>${s.status || 'Tersedia'}</td></tr>`).join("") +
+                    `</tbody></table>`;
+            } else if (type === "transactions") {
+                title = `Laporan Transaksi Persewaan - Gallery Bunda (${todayStr})`;
+                tableHtml = `<table><thead><tr><th>Ambil</th><th>Kembali</th><th>Nama</th><th>WA</th><th>Sepatu</th><th>Status</th><th>Bayar</th><th>Total</th><th>Sisa</th></tr></thead><tbody>` +
+                    allTransactions.map(t => `<tr><td>${t.startDate}</td><td>${t.endDate}</td><td>${t.customerName}</td><td>${t.customerPhone}</td><td>${t.shoeName}</td><td>${t.orderStatus}</td><td>${t.payStatus}</td><td>${rp(t.total)}</td><td>${rp(t.remaining)}</td></tr>`).join("") +
+                    `</tbody></table>`;
+            } else {
+                const txMonth = allTransactions.filter(t => (t.startDate || "").startsWith(month));
+                const exMonth = allExpenses.filter(e => (e.date || "").startsWith(month));
+                const omzet = txMonth.reduce((a, b) => a + Number(b.paid || 0), 0);
+                const exp = exMonth.reduce((a, b) => a + Number(b.amount || 0), 0);
+                title = `Laporan Keuangan Bulan ${month} - Gallery Bunda`;
+                tableHtml = `<p><strong>Omzet:</strong> ${rp(omzet)} &nbsp;|&nbsp; <strong>Pengeluaran:</strong> ${rp(exp)} &nbsp;|&nbsp; <strong>Laba Bersih:</strong> ${rp(omzet - exp)}</p>
+                <h3>Transaksi Persewaan (${month})</h3>
+                <table><thead><tr><th>Ambil</th><th>Nama</th><th>Sepatu</th><th>Status</th><th>Dibayar</th></tr></thead><tbody>` +
+                    txMonth.map(t => `<tr><td>${t.startDate}</td><td>${t.customerName}</td><td>${t.shoeName}</td><td>${t.payStatus}</td><td>${rp(t.paid)}</td></tr>`).join("") +
+                    `</tbody></table>
+                <h3>Pengeluaran (${month})</h3>
+                <table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>` +
+                    exMonth.map(e => `<tr><td>${e.date}</td><td>${e.category || '-'}</td><td>${e.note}</td><td>${rp(e.amount)}</td></tr>`).join("") +
+                    `</tbody></table>`;
+            }
+            const w = window.open("", "_blank");
+            w.document.write(`<!DOCTYPE html><html><head><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#2E2239}h1{font-size:18px;margin-bottom:4px}h3{font-size:14px;margin-top:18px}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}th,td{border:1px solid #ccc;padding:6px;text-align:left}th{background:#EAE4EF}</style></head><body><h1>${title}</h1><p style="font-size:11px;color:#666">Dicetak pada: ${new Date().toLocaleString("id-ID")}</p>${tableHtml}<script>window.onload=()=>window.print();<\/script></body></html>`);
+            w.document.close();
         };
     </script>
 </body>
