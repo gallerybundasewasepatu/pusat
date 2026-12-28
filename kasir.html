@@ -306,6 +306,15 @@
                         <button onclick="printReport('transactions')" class="px-3 py-1.5 rounded-full bg-rose-700 text-white">Save PDF</button>
                     </div>
                 </div>
+
+                <!-- Pencarian & Filter Bulan -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="text" id="bookingSearch" oninput="renderBookings()" placeholder="Cari nama penyewa, nomor WA, atau nama sepatu..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
+                    <select id="bookingMonthFilter" onchange="renderBookings()" class="px-3.5 py-2.5 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
+                        <option value="Semua">Semua Bulan</option>
+                    </select>
+                </div>
+
                 <div id="bookingsList" class="space-y-3"></div>
             </section>
 
@@ -596,6 +605,12 @@
 
         const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
         const cleanPhone = (p) => (p || "").replace(/\D/g, "").replace(/^0/, "62");
+        const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        const formatMonthLabel = (ym) => {
+            if (!ym || !ym.includes("-")) return ym;
+            const [y, m] = ym.split("-");
+            return `${monthNames[Number(m) - 1] || m} ${y}`;
+        };
         const rentalDays = (a, b) => {
             if (!a || !b) return 1;
             const diff = Math.round((new Date(b) - new Date(a)) / 86400000);
@@ -645,6 +660,15 @@
         window.handleGoogleLogin = async () => { try { await signInWithPopup(auth, googleProvider); } catch (err) { alert(err.message); } };
         window.handleLogout = async () => { await signOut(auth); };
 
+        function updateBookingMonthOptions() {
+            const sel = document.getElementById("bookingMonthFilter");
+            if (!sel) return;
+            const prev = sel.value || "Semua";
+            const months = [...new Set(allTransactions.map(t => (t.startDate || "").slice(0, 7)).filter(Boolean))].sort();
+            sel.innerHTML = `<option value="Semua">Semua Bulan</option>` + months.map(ym => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join("");
+            if (months.includes(prev) || prev === "Semua") sel.value = prev;
+        }
+
         function startListeners() {
             onSnapshot(collection(db, "shoes"), (s) => {
                 allShoes = s.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -658,6 +682,7 @@
             });
             onSnapshot(collection(db, "transactions"), (s) => {
                 allTransactions = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
+                updateBookingMonthOptions();
                 renderAll();
             });
             onSnapshot(collection(db, "expenses"), (s) => {
@@ -836,6 +861,7 @@
                 shoeId: cart[0].shoeId, shoeName: cart.length === 1 ? cart[0].shoeName : `${cart[0].shoeName} (+${cart.length - 1} lainnya)`,
                 size: cart.length === 1 ? cart[0].size : `${totalQty} pcs`,
                 guarantee: document.getElementById("posGuarantee").value.trim(),
+                bookingDate: todayStr,
                 startDate, endDate, days,
                 discountPct: currentDiscountPct,
                 total, paid, remaining: Math.max(0, total - paid),
@@ -867,7 +893,7 @@
             finally { btn.disabled = false; btn.textContent = "Simpan Transaksi"; }
         };
 
-        // ==================== DETAIL BOOKING POP-UP (RAPI) ====================
+        // ==================== DETAIL BOOKING POP-UP (RAPI + TGL INPUT) ====================
         window.openBookingDetail = (id) => {
             const t = allTransactions.find(x => x.id === id);
             if (!t) return;
@@ -875,6 +901,7 @@
             const days = t.days || rentalDays(t.startDate, t.endDate);
             const totalQty = items.reduce((a, b) => a + Number(b.qty || 1), 0);
             const payments = Array.isArray(t.payments) ? t.payments : [];
+            const inputDate = t.bookingDate || (payments[0] ? payments[0].date : "") || (t.createdAt && t.createdAt.toDate ? t.createdAt.toDate().toISOString().slice(0, 10) : "-");
 
             const html = `
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -883,7 +910,8 @@
                         <p class="font-bold text-sm text-plum-900">${t.customerName}</p>
                         <p class="text-plum-700">${t.customerPhone}</p>
                         <div class="pt-1 border-t border-cream-100 space-y-1">
-                            <p><span class="text-plum-500">Tanggal:</span> <strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong> (${days} hr)</p>
+                            <p><span class="text-plum-500">Tgl Input:</span> <strong>${inputDate}</strong></p>
+                            <p><span class="text-plum-500">Tgl Sewa:</span> <strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong> (${days} hr)</p>
                             <p><span class="text-plum-500">Jaminan:</span> <strong>${t.guarantee || '-'}</strong></p>
                         </div>
                     </div>
@@ -1191,8 +1219,18 @@
 
         window.renderBookings = () => {
             const el = document.getElementById("bookingsList");
-            const list = allTransactions.filter(t => bookingFilter === "Semua" ? true : bookingFilter === "BelumLunas" ? t.payStatus === "DP" : t.orderStatus === bookingFilter);
-            if (!list.length) { el.innerHTML = `<div class="text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Belum ada data pada filter ini.</div>`; return; }
+            const q = (document.getElementById("bookingSearch")?.value || "").toLowerCase();
+            const monthVal = document.getElementById("bookingMonthFilter")?.value || "Semua";
+
+            const list = allTransactions.filter(t => {
+                const matchStatus = bookingFilter === "Semua" ? true : bookingFilter === "BelumLunas" ? t.payStatus === "DP" : t.orderStatus === bookingFilter;
+                const matchMonth = monthVal === "Semua" ? true : (t.startDate || "").startsWith(monthVal);
+                const summary = getTxSummary(t).toLowerCase();
+                const matchQ = !q || (t.customerName || "").toLowerCase().includes(q) || (t.customerPhone || "").toLowerCase().includes(q) || summary.includes(q);
+                return matchStatus && matchMonth && matchQ;
+            });
+
+            if (!list.length) { el.innerHTML = `<div class="text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Belum ada data pada filter/pencarian ini.</div>`; return; }
             el.innerHTML = list.map(t => {
                 const summary = getTxSummary(t);
                 const safeName = (t.customerName || "").replace(/'/g, "\\'");
@@ -1206,8 +1244,9 @@
                             ${t.payMethod ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cream-100 text-plum-700">${t.payMethod}</span>` : ''}
                             ${t.discountPct > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum-700 text-cream-50">Diskon ${t.discountPct}%</span>` : ''}
                         </div>
-                        <p class="font-bold text-sm text-plum-900">${summary}</p>
-                        <p class="text-xs text-plum-700">Atas nama: <strong>${t.customerName}</strong> (${t.customerPhone}) • 📅 <strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong></p>
+                        <p class="font-bold text-sm text-plum-900">${t.customerName} <span class="text-xs font-normal text-plum-500">(${t.customerPhone})</span></p>
+                        <p class="text-xs text-plum-700">👟 <strong>${summary}</strong></p>
+                        <p class="text-[11px] text-plum-500">📅 Sewa: <strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong></p>
                     </div>
                     <div class="flex flex-wrap gap-1.5 shrink-0">
                         <button onclick="openBookingDetail('${t.id}')" class="px-3 py-1.5 rounded-lg bg-plum-100 hover:bg-plum-200 text-plum-900 text-xs font-semibold">Lihat Detail</button>
@@ -1340,10 +1379,11 @@
         }
 
         window.exportTransactionsCsv = () => {
-            const rows = [["Tanggal Ambil", "Tanggal Kembali", "Durasi (Hari)", "Nama", "WA", "Daftar Pesanan", "Status", "Bayar", "Metode Bayar", "Diskon%", "Total", "Dibayar", "Sisa"]];
+            const rows = [["Tanggal Input", "Tanggal Ambil", "Tanggal Kembali", "Durasi (Hari)", "Nama", "WA", "Daftar Pesanan", "Status", "Bayar", "Metode Bayar", "Diskon%", "Total", "Dibayar", "Sisa"]];
             allTransactions.forEach(t => {
                 const itemsTxt = getTxItems(t).map(i => `${i.shoeName} (Sz ${i.size || '-'}, ${i.qty || 1} pcs${i.note ? ', ' + i.note : ''})`).join(" | ");
-                rows.push([t.startDate, t.endDate, t.days || rentalDays(t.startDate, t.endDate), t.customerName, t.customerPhone, itemsTxt, t.orderStatus, t.payStatus, t.payMethod || "-", t.discountPct || 0, t.total, t.paid, t.remaining]);
+                const inputDate = t.bookingDate || (Array.isArray(t.payments) && t.payments[0] ? t.payments[0].date : "");
+                rows.push([inputDate, t.startDate, t.endDate, t.days || rentalDays(t.startDate, t.endDate), t.customerName, t.customerPhone, itemsTxt, t.orderStatus, t.payStatus, t.payMethod || "-", t.discountPct || 0, t.total, t.paid, t.remaining]);
             });
             downloadCsv(`transaksi-gallery-bunda-${todayStr}.csv`, rows);
         };
