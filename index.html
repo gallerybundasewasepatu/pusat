@@ -4,52 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gallery Bunda Sewa Sepatu - Katalog & Member</title>
-    
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
-    
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
                     colors: {
-                        // Palet Cream, Muted Ungu/Lilac & Warm White (Lembut & Nyaman di Mata)
-                        cream: {
-                            50: '#F9F6F2',
-                            100: '#F3EDE4',
-                            200: '#E8DFD3',
-                            300: '#D9CDBE',
-                        },
-                        plum: {
-                            50: '#F5F2F7',
-                            100: '#EAE4EF',
-                            200: '#D8CEE2',
-                            300: '#BBAAC9',
-                            400: '#9A84AD',
-                            500: '#7D6691',
-                            600: '#654F78',
-                            700: '#513E62',
-                            800: '#3E2F4C',
-                            900: '#2E2239',
-                        }
+                        cream: { 50: '#F9F6F2', 100: '#F3EDE4', 200: '#E8DFD3', 300: '#D9CDBE' },
+                        plum: { 50: '#F5F2F7', 100: '#EAE4EF', 200: '#D8CEE2', 300: '#BBAAC9', 400: '#9A84AD', 500: '#7D6691', 600: '#654F78', 700: '#513E62', 800: '#3E2F4C', 900: '#2E2239' }
                     }
                 }
             }
         }
     </script>
-
     <style>
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -57,59 +29,18 @@
             from { opacity: 0; transform: scale(0.96) translateY(8px); }
             to { opacity: 1; transform: scale(1) translateY(0); }
         }
-        .modal-animate {
-            animation: modalFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        /* Smooth FAQ Accordion */
-        .faq-answer {
-            display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 0.28s ease-out;
-        }
-        .faq-item.open .faq-answer {
-            grid-template-rows: 1fr;
-        }
-        .faq-answer > div {
-            overflow: hidden;
-        }
-        .faq-item.open .faq-chevron {
-            transform: rotate(180deg);
-        }
+        .modal-animate { animation: modalFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     </style>
 </head>
 <body class="bg-cream-50 text-plum-900 font-sans antialiased selection:bg-plum-200 selection:text-plum-900">
-
-    <!-- ==================== ADMIN BAR (Hanya Muncul Saat Admin Login) ==================== -->
-    <div id="adminBanner" class="hidden sticky top-0 z-50 bg-plum-900 text-cream-50 px-4 py-2.5 shadow-md border-b border-plum-800">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="font-semibold">Mode Admin Aktif</span>
-                <span id="adminEmailLabel" class="text-plum-200 hidden sm:inline"></span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button onclick="openAdminDashboard('create')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-plum-500 hover:bg-plum-400 text-white font-semibold transition-colors">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Sepatu
-                </button>
-                <button onclick="openAdminDashboard('list')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-plum-700 hover:bg-plum-600 text-cream-50 font-semibold transition-colors">
-                    <i data-lucide="layout-list" class="w-3.5 h-3.5"></i> Kelola Katalog
-                </button>
-                <button onclick="openAdminDashboard('members')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-plum-700 hover:bg-plum-600 text-cream-50 font-semibold transition-colors">
-                    <i data-lucide="stamp" class="w-3.5 h-3.5"></i> Stempel Member
-                </button>
-                <button onclick="handleAdminLogout()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-rose-700/85 hover:bg-rose-700 text-white font-semibold transition-colors">
-                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Logout
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- ==================== HEADER & NAVIGASI ==================== -->
     <header class="sticky top-0 z-40 bg-[#FBF9F6]/95 backdrop-blur-md border-b border-cream-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16 md:h-20">
                 <a href="#beranda" class="flex items-center gap-2.5 group">
-                    <div class="w-10 h-10 rounded-full bg-plum-100 flex items-center justify-center text-plum-600 group-hover:bg-plum-600 group-hover:text-white transition-colors">
+                    <img src="logo.jpg" onerror="this.style.display='none'; document.getElementById('hdrLogoFallback').style.display='flex'" alt="Gallery Bunda" class="w-11 h-11 rounded-xl object-cover bg-cream-50 p-0.5 shadow-sm">
+                    <div id="hdrLogoFallback" style="display:none" class="w-10 h-10 rounded-full bg-plum-100 items-center justify-center text-plum-600">
                         <i data-lucide="sparkles" class="w-5 h-5"></i>
                     </div>
                     <div class="leading-tight">
@@ -121,14 +52,13 @@
                 <nav class="hidden lg:flex items-center gap-6">
                     <a href="#beranda" class="text-sm font-medium text-plum-800 hover:text-plum-500 transition-colors">Beranda</a>
                     <a href="#katalog" class="text-sm font-medium text-plum-800 hover:text-plum-500 transition-colors">Katalog Sepatu</a>
-                    <a href="#info" class="text-sm font-medium text-plum-800 hover:text-plum-500 transition-colors">Info & Syarat Sewa</a>
                     <a href="#member" class="text-sm font-medium text-plum-800 hover:text-plum-500 transition-colors">Member</a>
+                    <a href="#info" class="text-sm font-medium text-plum-800 hover:text-plum-500 transition-colors">Info & Syarat Sewa</a>
                     <a href="#kontak" class="text-sm font-medium text-plum-800 hover:text-plum-500 transition-colors">Kontak Kami</a>
-                    <a href="#lokasi" class="text-sm font-medium text-plum-800 hover:text-plum-500 transition-colors">Lokasi</a>
                 </nav>
 
                 <div class="flex items-center gap-2">
-                    <a id="headerWaLink" href="https://wa.me/6287753979707" target="_blank" rel="noopener noreferrer"
+                    <a href="https://wa.me/6287753979707" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition-all shadow-sm">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Tanya Admin</span>
@@ -144,11 +74,9 @@
         <div id="mobileMenu" class="hidden lg:hidden bg-[#FBF9F6] border-b border-cream-200 px-4 py-3 space-y-1.5 shadow-lg">
             <a href="#beranda" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-plum-800 hover:bg-plum-50">Beranda</a>
             <a href="#katalog" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-plum-800 hover:bg-plum-50">Katalog Sepatu</a>
-            <a href="#info" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-plum-800 hover:bg-plum-50">Info & Syarat Sewa</a>
             <a href="#member" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-plum-800 hover:bg-plum-50">Member & Kartu Stempel</a>
+            <a href="#info" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-plum-800 hover:bg-plum-50">Info & Syarat Sewa</a>
             <a href="#kontak" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-plum-800 hover:bg-plum-50">Kontak Kami</a>
-            <a href="#lokasi" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-plum-800 hover:bg-plum-50">Lokasi</a>
-            <a href="#faq" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-sm font-medium text-plum-800 hover:bg-plum-50">Pertanyaan (FAQ)</a>
         </div>
     </header>
 
@@ -178,16 +106,16 @@
                     </div>
                     <div class="mt-8 pt-6 border-t border-cream-300/70 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0">
                         <div>
-                            <p class="font-serif text-xl sm:text-2xl font-bold text-plum-900">6+</p>
-                            <p class="text-[11px] sm:text-xs text-plum-600">Kategori Pilihan</p>
+                            <p class="font-serif text-xl sm:text-2xl font-bold text-plum-900">4</p>
+                            <p class="text-[11px] sm:text-xs text-plum-600">Kategori Utama</p>
                         </div>
                         <div>
                             <p class="font-serif text-xl sm:text-2xl font-bold text-plum-900">Per Hari</p>
                             <p class="text-[11px] sm:text-xs text-plum-600">Tarif Sewa</p>
                         </div>
                         <div>
-                            <p class="font-serif text-xl sm:text-2xl font-bold text-plum-900">10x</p>
-                            <p class="text-[11px] sm:text-xs text-plum-600">Stempel Member</p>
+                            <p class="font-serif text-xl sm:text-2xl font-bold text-plum-900">50%</p>
+                            <p class="text-[11px] sm:text-xs text-plum-600">Diskon Stempel 10</p>
                         </div>
                     </div>
                 </div>
@@ -195,8 +123,8 @@
                 <div class="lg:col-span-5 relative hidden sm:block">
                     <div class="relative mx-auto max-w-sm lg:max-w-md">
                         <div class="aspect-[4/5] rounded-3xl overflow-hidden shadow-xl border-4 border-[#FBF9F6] bg-plum-100">
-                            <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80" 
-                                 alt="Koleksi Sepatu Elegan Gallery Bunda" 
+                            <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=800&q=80"
+                                 alt="Koleksi Sepatu Elegan Gallery Bunda"
                                  onerror="this.src='https://placehold.co/600x750/EAE4EF/3E2F4C?text=Gallery+Bunda'"
                                  class="w-full h-full object-cover hover:scale-105 transition-transform duration-700">
                         </div>
@@ -206,7 +134,7 @@
                             </div>
                             <div>
                                 <p class="text-xs font-bold text-plum-900">Kartu Stempel Online</p>
-                                <p class="text-[11px] text-plum-600">Kumpulkan stamp tiap sewa</p>
+                                <p class="text-[11px] text-plum-600">Stempel 4 (5%), 7 (10%), 10 (50%)</p>
                             </div>
                         </div>
                     </div>
@@ -220,15 +148,13 @@
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
             <div>
                 <h2 class="font-serif text-2xl sm:text-3xl font-bold text-plum-900">Katalog Sepatu</h2>
-                <p class="text-xs sm:text-sm text-plum-700/80 mt-1">Pilih kategori, gender, atau ukuran (opsional). Klik produk untuk detail & booking via WhatsApp.</p>
+                <p class="text-xs sm:text-sm text-plum-700/80 mt-1">Pilih kategori, variasi, atau ukuran. Klik produk untuk melihat detail foto, ukuran insole (CM) & booking via WhatsApp.</p>
             </div>
             <div class="flex items-center gap-2 self-start md:self-auto">
-                <span id="syncIndicator" class="hidden inline-flex items-center gap-1.5 text-[11px] font-medium text-plum-700 bg-plum-100 px-2.5 py-1 rounded-full">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Live
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-plum-700 bg-plum-100 px-2.5 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Stok
                 </span>
-                <p id="catalogCount" class="text-xs font-semibold text-plum-700 bg-plum-100 px-3 py-1.5 rounded-full border border-plum-200">
-                    Memuat koleksi...
-                </p>
+                <p id="catalogCount" class="text-xs font-semibold text-plum-700 bg-plum-100 px-3 py-1.5 rounded-full border border-plum-200">Memuat koleksi...</p>
             </div>
         </div>
 
@@ -237,70 +163,53 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div class="md:col-span-4 relative">
                     <i data-lucide="search" class="w-4 h-4 text-plum-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Cari nama sepatu..." 
+                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Cari nama sepatu..."
                            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm text-plum-900 placeholder:text-plum-400 focus:outline-none focus:ring-2 focus:ring-plum-300">
                 </div>
 
                 <div class="md:col-span-3">
-                    <select id="categoryFilter" onchange="onCategoryChange()" 
+                    <select id="categoryFilter" onchange="onCategoryChange()"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
                         <option value="Semua">Semua Kategori</option>
                         <option value="Boots">Boots</option>
                         <option value="Heels">Heels</option>
-                        <option value="Laki-laki">Laki-laki</option>
-                        <option value="Perempuan">Perempuan</option>
                         <option value="Mary Jane">Mary Jane</option>
                         <option value="Pantofel">Pantofel</option>
                     </select>
                 </div>
 
-                <div class="md:col-span-2">
-                    <select id="genderFilter" onchange="applyFilters()" 
+                <div class="md:col-span-3">
+                    <select id="variationFilter" onchange="applyFilters()"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
-                        <option value="Semua">Semua Gender</option>
+                        <option value="Semua">Semua Variasi</option>
                         <option value="Cowo">Cowo</option>
                         <option value="Cewe">Cewe</option>
-                        <option value="Semua">Unisex (Semua)</option>
+                        <option value="Unisex">Unisex</option>
+                        <option value="Boots Panjang">Boots Panjang</option>
+                        <option value="Boots Pendek">Boots Pendek</option>
+                        <option value="Close Toe">Close Toe</option>
                     </select>
                 </div>
 
-                <div class="md:col-span-3">
-                    <select id="sizeFilter" onchange="applyFilters()" 
+                <div class="md:col-span-2">
+                    <select id="sizeFilter" onchange="applyFilters()"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
-                        <option value="Semua">Ukuran (Opsional)</option>
-                        <option value="32">Size 32</option>
-                        <option value="33">Size 33</option>
-                        <option value="34">Size 34</option>
-                        <option value="35">Size 35</option>
-                        <option value="36">Size 36</option>
-                        <option value="37">Size 37</option>
-                        <option value="38">Size 38</option>
-                        <option value="39">Size 39</option>
-                        <option value="40">Size 40</option>
-                        <option value="41">Size 41</option>
-                        <option value="42">Size 42</option>
-                        <option value="43">Size 43</option>
-                        <option value="44">Size 44</option>
-                        <option value="45">Size 45</option>
+                        <option value="Semua">Semua Size</option>
+                        <option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option>
+                        <option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option>
+                        <option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option>
+                        <option value="44">44</option><option value="45">45</option>
                     </select>
                 </div>
             </div>
 
             <!-- Category Pills -->
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryPills">
-                <button onclick="selectCategoryPill('Semua')" data-cat="Semua" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-plum-700 text-cream-50 transition-all">Semua</button>
-                <button onclick="selectCategoryPill('Boots')" data-cat="Boots" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Boots</button>
-                <button onclick="selectCategoryPill('Heels')" data-cat="Heels" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Heels</button>
-                <button onclick="selectCategoryPill('Mary Jane')" data-cat="Mary Jane" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Mary Jane</button>
-                <button onclick="selectCategoryPill('Pantofel')" data-cat="Pantofel" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Pantofel</button>
-                <button onclick="selectCategoryPill('Perempuan')" data-cat="Perempuan" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Perempuan</button>
-                <button onclick="selectCategoryPill('Laki-laki')" data-cat="Laki-laki" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Laki-laki</button>
-            </div>
-
-            <!-- Sub-Category Pills (Muncul otomatis saat pilih Boots atau Heels) -->
-            <div id="subCategoryWrap" class="hidden flex items-center gap-2 pt-2 border-t border-cream-200 overflow-x-auto no-scrollbar">
-                <span class="text-[11px] font-semibold text-plum-600 uppercase tracking-wider shrink-0">Jenis:</span>
-                <div id="subCategoryPills" class="flex items-center gap-2"></div>
+                <button onclick="selectCategoryPill('Semua')" data-cat="Semua" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-plum-700 text-cream-50 transition-all">Semua</button>
+                <button onclick="selectCategoryPill('Boots')" data-cat="Boots" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Boots</button>
+                <button onclick="selectCategoryPill('Heels')" data-cat="Heels" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Heels</button>
+                <button onclick="selectCategoryPill('Mary Jane')" data-cat="Mary Jane" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Mary Jane</button>
+                <button onclick="selectCategoryPill('Pantofel')" data-cat="Pantofel" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all">Pantofel</button>
             </div>
         </div>
 
@@ -315,7 +224,7 @@
                 <i data-lucide="search-x" class="w-8 h-8"></i>
             </div>
             <h3 class="font-serif text-lg font-bold text-plum-900">Sepatu tidak ditemukan</h3>
-            <p class="text-sm text-plum-600 mt-1 mb-4">Coba ubah kata kunci, kategori, atau filter ukuran.</p>
+            <p class="text-sm text-plum-600 mt-1 mb-4">Coba ubah kata kunci, kategori, variasi, atau filter ukuran.</p>
             <button onclick="resetFilters()" class="px-5 py-2 rounded-full bg-plum-600 text-cream-50 text-xs font-semibold hover:bg-plum-700 transition-colors">Reset Filter</button>
         </div>
     </main>
@@ -326,30 +235,25 @@
             <div class="text-center max-w-2xl mx-auto mb-10">
                 <span class="text-xs font-semibold uppercase tracking-widest text-plum-600">Loyalty Program</span>
                 <h2 class="font-serif text-2xl sm:text-3xl font-bold text-plum-900 mt-2">Member & Kartu Stempel Online</h2>
-                <p class="text-sm text-plum-700/80 mt-2">Daftar gratis pakai nomor WhatsApp kamu untuk mengumpulkan stempel digital setiap kali menyewa sepatu di Gallery Bunda.</p>
+                <p class="text-sm text-plum-700/80 mt-2">Daftar gratis pakai nomor WhatsApp untuk mengumpulkan stempel digital. Stempel 4: <strong>Diskon 5%</strong> • Stempel 7: <strong>Diskon 10%</strong> • Stempel 10: <strong>Diskon 50%</strong>.</p>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- Form Daftar / Cek Member -->
                 <div class="lg:col-span-5 bg-[#FBF9F6] rounded-2xl p-6 border border-cream-200 shadow-sm">
                     <div class="flex gap-2 mb-5 bg-cream-100 p-1 rounded-xl text-xs font-semibold">
                         <button id="memberTabCheck" onclick="switchMemberTab('check')" class="flex-1 py-2 rounded-lg bg-plum-700 text-cream-50 transition-all">Cek Kartu</button>
                         <button id="memberTabReg" onclick="switchMemberTab('register')" class="flex-1 py-2 rounded-lg text-plum-700 hover:bg-cream-200/60 transition-all">Daftar Member</button>
                     </div>
 
-                    <!-- Form Cek -->
                     <form id="memberCheckForm" onsubmit="checkMemberCard(event)" class="space-y-4">
                         <div>
                             <label class="block text-xs font-semibold text-plum-800 mb-1">Nomor WhatsApp Terdaftar</label>
                             <input type="tel" id="checkMemberPhone" required placeholder="Contoh: 087753979707"
                                    class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
                         </div>
-                        <button type="submit" id="btnCheckMember" class="w-full py-2.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-sm font-semibold transition-colors">
-                            Lihat Kartu Stempel Saya
-                        </button>
+                        <button type="submit" id="btnCheckMember" class="w-full py-2.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-sm font-semibold transition-colors">Lihat Kartu Stempel Saya</button>
                     </form>
 
-                    <!-- Form Daftar -->
                     <form id="memberRegisterForm" onsubmit="registerMember(event)" class="hidden space-y-4">
                         <div>
                             <label class="block text-xs font-semibold text-plum-800 mb-1">Nama Lengkap</label>
@@ -361,16 +265,13 @@
                             <input type="tel" id="regMemberPhone" required placeholder="Contoh: 081234567890"
                                    class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
                         </div>
-                        <button type="submit" id="btnRegMember" class="w-full py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-cream-50 text-sm font-semibold transition-colors">
-                            Daftar Member Sekarang
-                        </button>
+                        <button type="submit" id="btnRegMember" class="w-full py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-cream-50 text-sm font-semibold transition-colors">Daftar Member Sekarang</button>
                     </form>
                     <p id="memberMsg" class="hidden mt-3 text-xs px-3 py-2 rounded-lg"></p>
                 </div>
 
-                <!-- Tampilan Kartu Stempel Online -->
                 <div class="lg:col-span-7">
-                    <div id="stampCardDisplay" class="bg-gradient-to-br from-plum-800 via-plum-700 to-plum-900 text-cream-50 rounded-3xl p-6 sm:p-8 shadow-xl border border-plum-600">
+                    <div class="bg-gradient-to-br from-plum-800 via-plum-700 to-plum-900 text-cream-50 rounded-3xl p-6 sm:p-8 shadow-xl border border-plum-600">
                         <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
                             <div>
                                 <p class="text-[10px] uppercase tracking-widest text-plum-200 font-semibold">Official Member Card</p>
@@ -382,14 +283,11 @@
                             </div>
                         </div>
 
-                        <!-- Grid 10 Stempel -->
-                        <div id="stampsGrid" class="grid grid-cols-5 gap-2.5 sm:gap-3.5 my-5">
-                            <!-- Di-render lewat JS -->
-                        </div>
+                        <div id="stampsGrid" class="grid grid-cols-5 gap-2.5 sm:gap-3.5 my-5"></div>
 
                         <div class="pt-4 border-t border-cream-50/15 flex flex-wrap items-center justify-between gap-2 text-xs text-plum-200">
                             <span id="cardMemberId">ID Member: GB-0000</span>
-                            <span class="font-medium text-cream-100">Kumpulkan 10 stempel untuk reward spesial ✨</span>
+                            <span class="font-medium text-cream-100">Stempel 4: 5% • Stempel 7: 10% • Stempel 10: 50%</span>
                         </div>
                     </div>
                 </div>
@@ -397,7 +295,7 @@
         </div>
     </section>
 
-    <!-- ==================== INFO & SYARAT SEWA (PDF GDRIVE) ==================== -->
+    <!-- ==================== INFO & SYARAT SEWA ==================== -->
     <section id="info" class="bg-[#FBF9F6] border-t border-cream-200 py-14 md:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10">
@@ -405,7 +303,6 @@
                 <h2 class="font-serif text-2xl sm:text-3xl font-bold text-plum-900 mt-2">Info & Syarat Sewa</h2>
                 <p class="text-sm text-plum-700/80 mt-2">Baca dokumen resmi Syarat & Ketentuan Gallery Bunda langsung di layar tanpa perlu keluar halaman.</p>
             </div>
-
             <div class="bg-gradient-to-br from-plum-50 via-cream-50 to-cream-100 rounded-3xl p-6 sm:p-8 border border-plum-200/80 shadow-sm max-w-4xl mx-auto">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div class="space-y-3 max-w-xl">
@@ -413,9 +310,7 @@
                             <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Dokumen Resmi PDF
                         </div>
                         <h3 class="font-serif text-xl sm:text-2xl font-bold text-plum-900">Syarat & Ketentuan Penyewaan</h3>
-                        <p class="text-sm text-plum-800/80 leading-relaxed">
-                            Ketentuan booking, jaminan, tarif sewa <strong>per hari</strong>, jadwal pengembalian, serta aturan perawatan sepatu tersedia lengkap di dokumen berikut.
-                        </p>
+                        <p class="text-sm text-plum-800/80 leading-relaxed">Ketentuan booking, jaminan, tarif sewa <strong>per hari</strong>, jadwal pengembalian, serta aturan perawatan sepatu tersedia lengkap di dokumen berikut.</p>
                     </div>
                     <div class="flex flex-col gap-2.5 shrink-0">
                         <button onclick="openTermsPdfModal()" class="inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 font-semibold text-sm transition-all shadow-md">
@@ -431,406 +326,96 @@
         </div>
     </section>
 
-    <!-- ==================== KONTAK KAMI & LOKASI ==================== -->
+    <!-- ==================== KONTAK KAMI ==================== -->
     <section id="kontak" class="bg-cream-50 border-t border-cream-200 py-14 md:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Kontak Kami -->
-                <div class="bg-[#FBF9F6] rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <span class="text-xs font-semibold uppercase tracking-widest text-plum-500">Hubungi Kami</span>
-                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-plum-900 mt-1 mb-5">Kontak Kami</h2>
-                        <div class="space-y-4 text-sm text-plum-800">
-                            <a href="https://wa.me/6287753979707" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-cream-50 hover:bg-plum-50 border border-cream-200 transition-colors">
-                                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                                    <i data-lucide="message-circle" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-plum-900">WhatsApp Admin</p>
-                                    <p class="text-xs text-plum-600">0877-5397-9707 (Klik untuk chat)</p>
-                                </div>
-                            </a>
-                            <a href="https://instagram.com/gallery_bunda81" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-cream-50 hover:bg-plum-50 border border-cream-200 transition-colors">
-                                <div class="w-10 h-10 rounded-full bg-plum-100 text-plum-700 flex items-center justify-center shrink-0">
-                                    <i data-lucide="instagram" class="w-5 h-5"></i>
-                                </div>
-                                <div>
-                                    <p class="font-semibold text-plum-900">Instagram Resmi</p>
-                                    <p class="text-xs text-plum-600">@gallery_bunda81</p>
-                                </div>
-                            </a>
-                        </div>
-                    </div>
+            <div class="bg-[#FBF9F6] rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-sm max-w-2xl mx-auto text-center space-y-5">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-widest text-plum-500">Hubungi Kami</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-plum-900 mt-1">Kontak Admin Gallery Bunda</h2>
+                    <p class="text-xs sm:text-sm text-plum-600 mt-1">Tanya ketersediaan tanggal, konsultasi ukuran, atau booking langsung via WhatsApp.</p>
                 </div>
-
-                <!-- Lokasi -->
-                <div id="lokasi" class="bg-[#FBF9F6] rounded-3xl p-6 sm:p-8 border border-cream-200 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <span class="text-xs font-semibold uppercase tracking-widest text-plum-500">Kunjungi Gallery</span>
-                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-plum-900 mt-1 mb-5">Lokasi Pusat</h2>
-                        <div class="flex items-start gap-3.5 p-4 rounded-2xl bg-cream-50 border border-cream-200 mb-4">
-                            <div class="w-10 h-10 rounded-full bg-plum-100 text-plum-700 flex items-center justify-center shrink-0 mt-0.5">
-                                <i data-lucide="map-pin" class="w-5 h-5"></i>
-                            </div>
-                            <div class="text-sm">
-                                <p class="font-semibold text-plum-900">Gallery Bunda Sewa Sepatu</p>
-                                <p class="text-plum-700 mt-0.5">Jl. Bareng Kulon VI No. 875</p>
-                                <p class="text-xs text-plum-500 mt-1">Bisa janji temu / fitting langsung di tempat.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="https://www.google.com/maps/search/?api=1&query=Jl.+Bareng+Kulon+VI+No.+875" target="_blank" rel="noopener noreferrer"
-                       class="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-sm font-semibold transition-colors">
-                        <i data-lucide="navigation" class="w-4 h-4"></i> Buka di Google Maps
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ==================== PERTANYAAN UMUM (FAQ ACCORDION) ==================== -->
-    <section id="faq" class="bg-[#FBF9F6] border-t border-cream-200 py-14 md:py-20">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-10">
-                <span class="text-xs font-semibold uppercase tracking-widest text-plum-500">FAQ</span>
-                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-plum-900 mt-2">Pertanyaan yang Sering Ditanyakan</h2>
-                <p class="text-sm text-plum-700/80 mt-1">Klik tanda panah di sebelah kanan pertanyaan untuk melihat jawabannya.</p>
-            </div>
-
-            <div class="space-y-3" id="faqList">
-                <div class="faq-item bg-cream-50 rounded-2xl border border-cream-200 overflow-hidden">
-                    <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-sm text-plum-900 hover:bg-plum-50/60 transition-colors">
-                        <span>Bagaimana cara booking sewa sepatu di Gallery Bunda?</span>
-                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-plum-500 shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div class="faq-answer">
-                        <div>
-                            <p class="px-5 pb-4 text-xs sm:text-sm text-plum-700 leading-relaxed">
-                                Pilih sepatu di katalog → pilih ukuran & cek panjang insole (CM) → klik tombol <strong>Tanya Ketersediaan via WA</strong>. Admin akan mengonfirmasi stok untuk tanggal acara kamu dan memandu proses pembayaran DP.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item bg-cream-50 rounded-2xl border border-cream-200 overflow-hidden">
-                    <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-sm text-plum-900 hover:bg-plum-50/60 transition-colors">
-                        <span>Apakah harga yang tertera dihitung per hari?</span>
-                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-plum-500 shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div class="faq-answer">
-                        <div>
-                            <p class="px-5 pb-4 text-xs sm:text-sm text-plum-700 leading-relaxed">
-                                Ya, seluruh harga sewa yang tertera di katalog adalah tarif <strong>per hari</strong>. Untuk detail ketentuan pengambilan & pengembalian, silakan baca dokumen PDF <em>Syarat & Ketentuan</em>.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item bg-cream-50 rounded-2xl border border-cream-200 overflow-hidden">
-                    <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-sm text-plum-900 hover:bg-plum-50/60 transition-colors">
-                        <span>Apakah sepatu harus dicuci sebelum dikembalikan?</span>
-                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-plum-500 shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div class="faq-answer">
-                        <div>
-                            <p class="px-5 pb-4 text-xs sm:text-sm text-plum-700 leading-relaxed">
-                                Tidak perlu dicuci! Tim Gallery Bunda yang akan membersihkan dan mensterilkan sepatu. Cukup jaga agar sepatu tidak mengalami kerusakan berat atau hilang.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item bg-cream-50 rounded-2xl border border-cream-200 overflow-hidden">
-                    <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-sm text-plum-900 hover:bg-plum-50/60 transition-colors">
-                        <span>Bagaimana cara kerja Kartu Stempel Member Online?</span>
-                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-plum-500 shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div class="faq-answer">
-                        <div>
-                            <p class="px-5 pb-4 text-xs sm:text-sm text-plum-700 leading-relaxed">
-                                Cukup daftar gratis di menu <strong>Member</strong> pakai nama dan nomor WhatsApp aktif. Setiap kali menyewa, admin akan menambahkan stempel digital ke kartu kamu. Kamu bisa mengecek jumlah stempel kapan saja dari website ini.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="faq-item bg-cream-50 rounded-2xl border border-cream-200 overflow-hidden">
-                    <button onclick="toggleFaq(this)" class="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-sm text-plum-900 hover:bg-plum-50/60 transition-colors">
-                        <span>Bisa fitting sepatu langsung ke lokasi?</span>
-                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-plum-500 shrink-0 transition-transform duration-200"></i>
-                    </button>
-                    <div class="faq-answer">
-                        <div>
-                            <p class="px-5 pb-4 text-xs sm:text-sm text-plum-700 leading-relaxed">
-                                Bisa banget! Lokasi pusat kami ada di <strong>Jl. Bareng Kulon VI No. 875</strong>. Hubungi admin via WhatsApp terlebih dahulu sebelum datang supaya kami siapkan sepatunya.
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                <a href="https://wa.me/6287753979707" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-3 px-7 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-colors">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i> Chat WhatsApp: 0877-5397-9707
+                </a>
             </div>
         </div>
     </section>
 
     <!-- ==================== FOOTER ==================== -->
-    <footer class="bg-plum-900 text-cream-100 py-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
-            <div class="text-center md:text-left">
-                <span class="font-serif text-xl font-bold text-white block">Gallery Bunda Sewa Sepatu</span>
-                <p class="text-xs text-plum-200 mt-1">Jl. Bareng Kulon VI No. 875 • IG: @gallery_bunda81</p>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <a href="https://instagram.com/gallery_bunda81" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-plum-700 hover:bg-plum-600 text-cream-50 text-xs font-semibold transition-all">
-                    <i data-lucide="instagram" class="w-4 h-4"></i> @gallery_bunda81
-                </a>
-                <a href="https://wa.me/6287753979707" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold transition-all">
-                    <i data-lucide="message-circle" class="w-4 h-4"></i> 0877-5397-9707
-                </a>
-            </div>
-        </div>
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-plum-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-plum-300">
-            <span>&copy; <span id="currentYear"></span> Gallery Bunda Sewa Sepatu.</span>
-            <button onclick="openAdminEntry()" class="text-plum-300/80 hover:text-white underline-offset-4 hover:underline transition-colors flex items-center gap-1">
-                <i data-lucide="lock" class="w-3 h-3"></i>
-                <span id="footerAdminText">Admin Login</span>
-            </button>
+    <footer class="bg-plum-900 text-cream-100 py-8 text-center text-xs border-t border-plum-800">
+        <div class="max-w-7xl mx-auto px-4 space-y-2">
+            <img src="logo.jpg" onerror="this.style.display='none'" alt="Gallery Bunda" class="w-12 h-12 mx-auto rounded-xl object-cover bg-cream-50 p-0.5 mb-2">
+            <p class="font-serif text-base font-bold text-cream-50">Gallery Bunda Sewa Sepatu</p>
+            <p class="text-plum-300">© 2026 Gallery Bunda. All rights reserved.</p>
         </div>
     </footer>
 
-    <!-- ==================== MODAL POP-UP PDF GOOGLE DRIVE ==================== -->
-    <div id="termsPdfModal" class="fixed inset-0 z-50 hidden bg-plum-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-        <div class="modal-animate bg-[#FBF9F6] rounded-3xl max-w-4xl w-full h-[88vh] overflow-hidden shadow-2xl border border-cream-200 flex flex-col">
-            <div class="flex items-center justify-between px-5 py-3.5 border-b border-cream-200 bg-plum-50">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-plum-600 text-white flex items-center justify-center">
-                        <i data-lucide="file-text" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-serif text-base font-bold text-plum-900 leading-tight">Syarat & Ketentuan Sewa</h3>
-                        <p class="text-[11px] text-plum-600">Dokumen PDF Gallery Bunda</p>
-                    </div>
+    <!-- ==================== MODAL DETAIL SEPATU (SLIDE FOTO + BOOKING WA) ==================== -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden bg-plum-900/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="modal-animate bg-[#FBF9F6] rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-cream-200 my-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <!-- Area Slide Foto -->
+                <div class="relative aspect-square bg-cream-100">
+                    <img id="modalShoeImg" src="" alt="" class="w-full h-full object-cover">
+                    <button id="modalPrevBtn" onclick="slideModalImg(-1)" class="hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-plum-900/75 text-white text-lg flex items-center justify-center hover:bg-plum-900">‹</button>
+                    <button id="modalNextBtn" onclick="slideModalImg(1)" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-plum-900/75 text-white text-lg flex items-center justify-center hover:bg-plum-900">›</button>
+                    <span id="modalSlideCnt" class="hidden absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-bold">1/1</span>
+                    <button onclick="closeProductModal()" class="md:hidden absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 text-plum-900 flex items-center justify-center shadow">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
                 </div>
-                <div class="flex items-center gap-2">
-                    <a href="https://drive.google.com/file/d/1aSz_Q0d_dcb5e35oeiLIBmc72JjrA6xI/view?usp=drivesdk" target="_blank" rel="noopener noreferrer"
-                       class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FBF9F6] border border-plum-200 text-plum-700 hover:bg-plum-100 text-xs font-semibold">
-                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Tab Baru
-                    </a>
-                    <button onclick="closeTermsPdfModal()" class="p-1.5 rounded-full text-plum-700 hover:bg-plum-200 transition-colors" aria-label="Tutup">
-                        <i data-lucide="x" class="w-5 h-5"></i>
+
+                <!-- Detail & Booking -->
+                <div class="p-5 sm:p-6 flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex flex-wrap gap-1.5 mb-1.5">
+                                    <span id="modalShoeCat" class="px-2.5 py-0.5 rounded-full bg-plum-100 text-plum-800 text-[10px] font-bold"></span>
+                                    <span id="modalShoeStatus" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"></span>
+                                </div>
+                                <h3 id="modalShoeName" class="font-serif text-xl font-bold text-plum-900"></h3>
+                                <p id="modalShoePrice" class="text-base font-bold text-plum-700 mt-0.5"></p>
+                            </div>
+                            <button onclick="closeProductModal()" class="hidden md:flex p-1.5 rounded-full hover:bg-plum-100 text-plum-700">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+
+                        <div id="modalShoeVars" class="flex flex-wrap gap-1.5"></div>
+                        <p id="modalShoeDesc" class="text-xs text-plum-700 leading-relaxed"></p>
+
+                        <div class="pt-2 border-t border-cream-200 space-y-1.5">
+                            <p class="text-[11px] font-bold text-plum-800 uppercase tracking-wider">Pilih Ukuran (Size & Insole CM):</p>
+                            <div id="modalSizesList" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <button onclick="bookViaWa()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-md transition-colors">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i> Booking via WhatsApp
                     </button>
                 </div>
             </div>
-            <div class="flex-1 bg-cream-50">
-                <iframe id="termsGdriveIframe" src="https://drive.google.com/file/d/1aSz_Q0d_dcb5e35oeiLIBmc72JjrA6xI/preview" class="w-full h-full border-0" allow="autoplay"></iframe>
-            </div>
         </div>
     </div>
 
-    <!-- ==================== MODAL DETAIL PRODUK ==================== -->
-    <div id="productModal" class="fixed inset-0 z-50 hidden bg-plum-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="modal-animate bg-[#FBF9F6] rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-cream-200 my-auto max-h-[92vh] flex flex-col">
-            <div class="flex items-center justify-between px-5 py-3.5 border-b border-cream-200 bg-plum-50">
-                <div class="flex items-center gap-2">
-                    <span id="modalCategoryBadge" class="text-xs font-semibold text-plum-700 bg-plum-200/70 px-3 py-1 rounded-full">Kategori</span>
-                    <span id="modalGenderBadge" class="text-xs font-semibold text-cream-50 bg-plum-600 px-2.5 py-1 rounded-full">Semua</span>
-                </div>
-                <button onclick="closeProductModal()" class="p-1.5 rounded-full text-plum-700 hover:bg-plum-200 transition-colors" aria-label="Tutup">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+    <!-- ==================== MODAL PDF S&K ==================== -->
+    <div id="termsPdfModal" class="fixed inset-0 z-50 hidden bg-plum-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#FBF9F6] rounded-3xl max-w-4xl w-full h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-cream-200">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-cream-200">
+                <h3 class="font-serif text-lg font-bold text-plum-900">Syarat & Ketentuan Penyewaan</h3>
+                <button onclick="closeTermsPdfModal()" class="p-1.5 rounded-full hover:bg-plum-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <div class="overflow-y-auto p-5 sm:p-6">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-                    <div class="md:col-span-5">
-                        <div class="aspect-square rounded-2xl overflow-hidden bg-cream-100 border border-cream-200">
-                            <img id="modalImage" src="" alt="Foto Sepatu" class="w-full h-full object-cover">
-                        </div>
-                    </div>
-                    <div class="md:col-span-7 flex flex-col justify-between">
-                        <div>
-                            <h3 id="modalTitle" class="font-serif text-xl sm:text-2xl font-bold text-plum-900">Nama Sepatu</h3>
-                            <p id="modalPrice" class="text-xl sm:text-2xl font-bold text-plum-600 mt-1">Rp 25.000 <span class="text-xs font-normal text-plum-500">/ hari</span></p>
-                            <div class="mt-3 flex items-center gap-2">
-                                <span id="modalStatusBadge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tersedia
-                                </span>
-                            </div>
-                            <p id="modalDesc" class="text-sm text-plum-800/80 mt-4 leading-relaxed"></p>
-                            <div class="mt-5">
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-plum-900">Pilih Ukuran & Insole (CM)</span>
-                                    <span class="text-[11px] text-plum-600 font-medium">*Wajib pilih 1 ukuran</span>
-                                </div>
-                                <div id="modalSizesContainer" class="flex flex-wrap gap-2"></div>
-                                <p id="selectedSizeInfo" class="text-xs text-plum-700 mt-2 bg-plum-50 px-3 py-2 rounded-lg border border-plum-200 hidden">
-                                    Ukuran terpilih: <strong id="selectedSizeText" class="text-plum-900">-</strong>
-                                </p>
-                            </div>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-cream-200 flex flex-col gap-2">
-                            <a id="btnAskWA" href="#" target="_blank" rel="noopener noreferrer" onclick="return validateSizeBeforeWA(event)"
-                               class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition-all shadow-md">
-                                <i data-lucide="message-circle" class="w-5 h-5"></i> Tanya Ketersediaan via WA
-                            </a>
-                            <p id="sizeErrorMsg" class="hidden text-center text-xs text-rose-700 font-medium">Silakan pilih ukuran sepatu terlebih dahulu ya!</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <iframe src="https://drive.google.com/file/d/1aSz_Q0d_dcb5e35oeiLIBmc72JjrA6xI/preview" class="w-full flex-1 border-0"></iframe>
         </div>
     </div>
 
-    <!-- ==================== MODAL LOGIN ADMIN ==================== -->
-    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-plum-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="modal-animate bg-[#FBF9F6] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-cream-200">
-            <div class="flex items-center justify-between mb-5">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-full bg-plum-800 text-white flex items-center justify-center">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-serif text-lg font-bold text-plum-900 leading-tight">Login Admin</h3>
-                        <p class="text-[11px] text-plum-600">Khusus Pengelola Gallery Bunda</p>
-                    </div>
-                </div>
-                <button onclick="closeAdminLoginModal()" class="p-1.5 rounded-full text-plum-600 hover:bg-plum-100"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <form id="adminLoginForm" onsubmit="handleEmailLogin(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-plum-800 mb-1">Email Admin</label>
-                    <input type="email" id="loginEmail" required placeholder="admin@gallerybunda.com" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-plum-800 mb-1">Password</label>
-                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
-                </div>
-                <p id="loginErrorMsg" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg"></p>
-                <button type="submit" id="btnLoginSubmit" class="w-full py-2.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-sm font-semibold transition-colors">Masuk ke Dashboard</button>
-            </form>
-            <div class="relative my-5">
-                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-cream-200"></div></div>
-                <div class="relative flex justify-center text-xs"><span class="bg-[#FBF9F6] px-2 text-plum-500">atau</span></div>
-            </div>
-            <button onclick="handleGoogleLogin()" class="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white border border-cream-300 hover:bg-plum-50 text-plum-900 text-sm font-semibold transition-colors">
-                Masuk dengan Google
-            </button>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL DASHBOARD ADMIN (KATALOG + MEMBER STEMPEL) ==================== -->
-    <div id="adminDashboardModal" class="fixed inset-0 z-50 hidden bg-plum-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-        <div class="modal-animate bg-[#FBF9F6] rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-cream-200 my-auto max-h-[92vh] flex flex-col">
-            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-plum-800 bg-plum-900 text-cream-50">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <h3 class="font-serif text-lg font-bold">Dashboard Admin</h3>
-                    <div class="flex bg-plum-800 p-0.5 rounded-lg text-xs">
-                        <button id="tabCreateBtn" onclick="switchAdminTab('create')" class="px-3 py-1 rounded-md bg-plum-500 text-white font-semibold">Tambah/Edit</button>
-                        <button id="tabListBtn" onclick="switchAdminTab('list')" class="px-3 py-1 rounded-md text-plum-200 hover:text-white font-semibold">Katalog</button>
-                        <button id="tabMembersBtn" onclick="switchAdminTab('members')" class="px-3 py-1 rounded-md text-plum-200 hover:text-white font-semibold">Member</button>
-                    </div>
-                </div>
-                <button onclick="closeAdminDashboard()" class="p-1.5 rounded-full text-plum-200 hover:bg-plum-800"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-
-            <div class="overflow-y-auto p-5 sm:p-6">
-                <!-- TAB 1: FORM TAMBAH / EDIT SEPATU -->
-                <form id="shoeForm" onsubmit="saveShoe(event)" class="space-y-4">
-                    <input type="hidden" id="editShoeId" value="">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-plum-800 mb-1">Nama Sepatu *</label>
-                            <input type="text" id="shoeName" required placeholder="Contoh: Boots Pendek Hitam" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-plum-800 mb-1">Kategori *</label>
-                            <select id="shoeCategory" onchange="updateAdminSubCategories()" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
-                                <option value="Boots">Boots</option>
-                                <option value="Heels">Heels</option>
-                                <option value="Laki-laki">Laki-laki</option>
-                                <option value="Perempuan">Perempuan</option>
-                                <option value="Mary Jane">Mary Jane</option>
-                                <option value="Pantofel">Pantofel</option>
-                            </select>
-                        </div>
-                        <div id="adminSubCategoryGroup">
-                            <label class="block text-xs font-semibold text-plum-800 mb-1">Sub-Kategori (Boots / Heels)</label>
-                            <select id="shoeSubCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300"></select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-plum-800 mb-1">Label Gender *</label>
-                            <select id="shoeGender" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
-                                <option value="Cewe">Cewe</option>
-                                <option value="Cowo">Cowo</option>
-                                <option value="Semua">Semua (Unisex)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-plum-800 mb-1">Harga Sewa / Hari (Rp) *</label>
-                            <input type="number" id="shoePrice" required min="1000" placeholder="Contoh: 25000" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-plum-800 mb-1">Status</label>
-                            <select id="shoeStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
-                                <option value="Tersedia">Tersedia</option>
-                                <option value="Disewa">Sedang Disewa</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-plum-800 mb-1">Deskripsi Singkat</label>
-                        <textarea id="shoeDesc" rows="2" placeholder="Keterangan tinggi hak, bahan, kondisi..." class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300"></textarea>
-                    </div>
-                    <div class="bg-plum-50/70 p-4 rounded-xl border border-cream-200 space-y-3">
-                        <label class="block text-xs font-semibold text-plum-900">Foto Sepatu (Upload File atau Tempel URL)</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <input type="file" id="shoeImageFile" accept="image/*" onchange="previewUploadedImage(event)" class="text-xs text-plum-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-600 file:text-white">
-                            <input type="url" id="shoeImageUrl" placeholder="Atau tempel URL foto https://..." oninput="previewUrlImage(event)" class="w-full px-3 py-2 rounded-lg bg-white border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
-                        </div>
-                        <div id="imagePreviewWrap" class="hidden flex items-center gap-3 pt-2">
-                            <img id="imagePreview" src="" alt="Preview" class="w-16 h-16 rounded-lg object-cover border border-plum-200">
-                            <span class="text-xs text-plum-600">Preview foto siap disimpan</span>
-                        </div>
-                    </div>
-                    <div class="bg-plum-50/70 p-4 rounded-xl border border-cream-200">
-                        <div class="flex items-center justify-between mb-2">
-                            <label class="text-xs font-semibold text-plum-900">Daftar Ukuran & Insole (CM)</label>
-                            <button type="button" onclick="addSizeRow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-plum-700 text-cream-50 text-[11px] font-semibold">+ Ukuran</button>
-                        </div>
-                        <div id="sizeRowsContainer" class="space-y-2"></div>
-                    </div>
-                    <div class="flex items-center justify-end gap-2 pt-3 border-t border-cream-200">
-                        <button type="button" onclick="resetShoeForm()" class="px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-plum-800 text-xs font-semibold">Reset</button>
-                        <button type="submit" id="btnSaveShoe" class="px-6 py-2.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold shadow-sm">Simpan ke Katalog</button>
-                    </div>
-                </form>
-
-                <!-- TAB 2: DAFTAR SEPATU -->
-                <div id="adminListSection" class="hidden space-y-2.5">
-                    <div id="adminCatalogList" class="space-y-2.5"></div>
-                </div>
-
-                <!-- TAB 3: KELOLA STEMPEL MEMBER -->
-                <div id="adminMembersSection" class="hidden space-y-3">
-                    <p class="text-xs text-plum-600">Klik tombol <strong>+1 Stempel</strong> setiap kali member selesai menyewa sepatu.</p>
-                    <div id="adminMembersList" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== FIREBASE & APP SCRIPT ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        const ADMIN_WA_NUMBER = "6287753979707";
-        const SUB_CATEGORIES = {
-            "Boots": ["Boots Panjang", "Boots Pendek"],
-            "Heels": ["Close Toe", "Open Toe"]
-        };
-
-        // Konfigurasi Firebase Resmi Gallery Bunda (gallery-bunda-d41e8)
         const firebaseConfig = {
             apiKey: "AIzaSyAlwh0JE-8c9o2WNbAIAsrI-v3EcKUdLxc",
             authDomain: "gallery-bunda-d41e8.firebaseapp.com",
@@ -842,473 +427,262 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
         const db = getFirestore(app);
-        const googleProvider = new GoogleAuthProvider();
-        const shoesColRef = collection(db, "shoes");
-        const membersColRef = collection(db, "members");
 
         let allShoes = [];
-        let allMembers = [];
-        let currentUser = null;
-        let selectedProduct = null;
-        let selectedSizeObj = null;
-        let selectedSubCategory = "Semua";
-        let uploadedBase64Image = "";
+        let activeShoe = null;
+        let selectedModalSize = "";
+        const cardSlideIdx = {};
+        let modalSlideIdx = 0;
 
-        const fallbackShoes = [
-            {
-                id: "sample-1", name: "Heels Close Toe Lilac Cream", category: "Heels", subCategory: "Close Toe", gender: "Cewe",
-                price: 25000, status: "Tersedia", description: "Heels elegan tinggi 5cm, empuk dan nyaman untuk pesta maupun wisuda.",
-                image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=600&q=80",
-                sizes: [{ size: "37", cm: "23.5" }, { size: "38", cm: "24" }], isSample: true
-            },
-            {
-                id: "sample-2", name: "Boots Pendek Kulit Klasik", category: "Boots", subCategory: "Boots Pendek", gender: "Semua",
-                price: 30000, status: "Tersedia", description: "Boots pendek serbaguna cocok untuk pemotretan, konser, maupun acara santai.",
-                image: "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=600&q=80",
-                sizes: [{ size: "39", cm: "24.5" }, { size: "40", cm: "25" }, { size: "41", cm: "26" }], isSample: true
-            }
-        ];
+        const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+        const getShoeImages = (s) => {
+            if (Array.isArray(s.images) && s.images.length) return s.images;
+            if (s.image) return [s.image];
+            return ["https://placehold.co/600x600/EAE4EF/3E2F4C?text=Gallery+Bunda"];
+        };
+        const getShoeVars = (s) => {
+            if (Array.isArray(s.variations) && s.variations.length) return s.variations;
+            if (s.gender && s.gender !== "-") return s.gender.split(",").map(x => x.trim()).filter(Boolean);
+            return [];
+        };
 
-        document.getElementById("currentYear").textContent = new Date().getFullYear();
-        document.getElementById("headerWaLink").href = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent("Halo Admin Gallery Bunda, saya ingin tanya katalog sewa sepatu.")}`;
-        renderStampsGrid(0);
-        lucide.createIcons();
-
-        // Auth listener
-        onAuthStateChanged(auth, (user) => {
-            currentUser = user;
-            const banner = document.getElementById("adminBanner");
-            if (user) {
-                banner.classList.remove("hidden");
-                document.getElementById("adminEmailLabel").textContent = `(${user.email})`;
-                document.getElementById("footerAdminText").textContent = "Dashboard Admin";
-                renderAdminList();
-                renderAdminMembersList();
-            } else {
-                banner.classList.add("hidden");
-                document.getElementById("footerAdminText").textContent = "Admin Login";
-            }
-            lucide.createIcons();
+        // Load Katalog Live dari Firebase
+        onSnapshot(collection(db, "shoes"), (snap) => {
+            allShoes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            window.applyFilters();
         });
 
-        if (window.location.hash === "#admin") setTimeout(() => window.openAdminEntry(), 400);
-
-        // Firestore listeners
-        onSnapshot(shoesColRef, (snap) => {
-            document.getElementById("syncIndicator").classList.remove("hidden");
-            allShoes = snap.empty ? [...fallbackShoes] : snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            window.applyFilters();
-            if (currentUser) renderAdminList();
-        }, () => { allShoes = [...fallbackShoes]; window.applyFilters(); });
-
-        onSnapshot(membersColRef, (snap) => {
-            allMembers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            if (currentUser) renderAdminMembersList();
-        }, () => {});
-
-        function formatRupiah(num) { return "Rp " + Number(num || 0).toLocaleString("id-ID"); }
-        function normalizePhone(p) { return (p || "").replace(/\D/g, "").replace(/^62/, "0"); }
-
-        // ==================== KATALOG & FILTER ====================
-        window.onCategoryChange = () => {
-            const cat = document.getElementById("categoryFilter").value;
-            selectedSubCategory = "Semua";
-            document.querySelectorAll(".cat-pill").forEach(btn => {
-                btn.className = btn.dataset.cat === cat
-                    ? "cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-plum-700 text-cream-50 transition-all"
-                    : "cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all";
-            });
-            const subWrap = document.getElementById("subCategoryWrap");
-            const subPills = document.getElementById("subCategoryPills");
-            if (SUB_CATEGORIES[cat]) {
-                subWrap.classList.remove("hidden");
-                const opts = ["Semua", ...SUB_CATEGORIES[cat]];
-                subPills.innerHTML = opts.map(sc => `
-                    <button onclick="selectSubCategory('${sc}')" data-sub="${sc}"
-                            class="sub-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${sc === 'Semua' ? 'bg-plum-600 text-white' : 'bg-plum-50 text-plum-700 hover:bg-plum-100'}">${sc}</button>
-                `).join("");
-            } else {
-                subWrap.classList.add("hidden");
-            }
-            window.applyFilters();
-        };
+        window.toggleMobileMenu = () => document.getElementById("mobileMenu").classList.toggle("hidden");
+        window.openTermsPdfModal = () => document.getElementById("termsPdfModal").classList.remove("hidden");
+        window.closeTermsPdfModal = () => document.getElementById("termsPdfModal").classList.add("hidden");
 
         window.selectCategoryPill = (cat) => {
             document.getElementById("categoryFilter").value = cat;
-            window.onCategoryChange();
-        };
-
-        window.selectSubCategory = (sub) => {
-            selectedSubCategory = sub;
-            document.querySelectorAll(".sub-pill").forEach(btn => {
-                btn.className = btn.dataset.sub === sub
-                    ? "sub-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-plum-600 text-white"
-                    : "sub-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap bg-plum-50 text-plum-700 hover:bg-plum-100";
+            document.querySelectorAll(".cat-pill").forEach(btn => {
+                btn.className = btn.dataset.cat === cat
+                    ? "cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-plum-700 text-cream-50 transition-all"
+                    : "cat-pill px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap bg-cream-100 text-plum-800 hover:bg-plum-100 transition-all";
             });
             window.applyFilters();
         };
 
-        window.applyFilters = () => {
-            const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        window.onCategoryChange = () => {
             const cat = document.getElementById("categoryFilter").value;
-            const gender = document.getElementById("genderFilter").value;
-            const size = document.getElementById("sizeFilter").value;
-
-            const filtered = allShoes.filter(shoe => {
-                const matchSearch = !q || (shoe.name || "").toLowerCase().includes(q) || (shoe.description || "").toLowerCase().includes(q);
-                const matchCat = cat === "Semua" || shoe.category === cat;
-                const matchSub = selectedSubCategory === "Semua" || !SUB_CATEGORIES[cat] || shoe.subCategory === selectedSubCategory;
-                const matchGender = gender === "Semua" || shoe.gender === gender || shoe.gender === "Semua";
-                const matchSize = size === "Semua" || (shoe.sizes || []).some(s => String(s.size) === String(size));
-                return matchSearch && matchCat && matchSub && matchGender && matchSize;
-            });
-
-            renderCatalog(filtered);
+            window.selectCategoryPill(cat);
         };
 
         window.resetFilters = () => {
             document.getElementById("searchInput").value = "";
-            document.getElementById("genderFilter").value = "Semua";
+            document.getElementById("variationFilter").value = "Semua";
             document.getElementById("sizeFilter").value = "Semua";
             window.selectCategoryPill("Semua");
         };
 
-        function renderCatalog(list) {
-            const grid = document.getElementById("catalogGrid");
-            const emptyState = document.getElementById("emptyState");
-            document.getElementById("catalogCount").textContent = `${list.length} Koleksi`;
-            if (list.length === 0) { grid.innerHTML = ""; emptyState.classList.remove("hidden"); return; }
-            emptyState.classList.add("hidden");
+        window.applyFilters = () => {
+            const q = (document.getElementById("searchInput").value || "").toLowerCase();
+            const cat = document.getElementById("categoryFilter").value;
+            const vari = document.getElementById("variationFilter").value;
+            const sz = document.getElementById("sizeFilter").value;
 
-            grid.innerHTML = list.map(shoe => {
-                const sizesPreview = (shoe.sizes || []).slice(0, 4).map(s => `<span class="px-1.5 py-0.5 rounded bg-cream-100 text-plum-800 text-[10px] font-medium">${s.size}</span>`).join("");
-                const moreCount = (shoe.sizes || []).length > 4 ? `<span class="text-[10px] text-plum-500">+${shoe.sizes.length - 4}</span>` : "";
-                const statusBadge = shoe.status === "Disewa"
-                    ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">Disewa</span>`
-                    : `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">Tersedia</span>`;
-                const genderText = shoe.gender || "Semua";
-                const catLabel = shoe.subCategory ? `${shoe.category} • ${shoe.subCategory}` : shoe.category;
+            const filtered = allShoes.filter(s => {
+                const vars = getShoeVars(s);
+                const matchQ = !q || (s.name || "").toLowerCase().includes(q) || (s.description || "").toLowerCase().includes(q);
+                const matchCat = cat === "Semua" || s.category === cat;
+                const matchVar = vari === "Semua" || vars.some(v => v.toLowerCase() === vari.toLowerCase());
+                const matchSize = sz === "Semua" || (Array.isArray(s.sizes) && s.sizes.some(z => String(z.size) === sz && Number(z.qty !== undefined ? z.qty : 1) > 0));
+                return matchQ && matchCat && matchVar && matchSize;
+            });
+
+            document.getElementById("catalogCount").textContent = `${filtered.length} Sepatu`;
+            const grid = document.getElementById("catalogGrid");
+            const empty = document.getElementById("emptyState");
+
+            if (!filtered.length) {
+                grid.innerHTML = "";
+                empty.classList.remove("hidden");
+                return;
+            }
+            empty.classList.add("hidden");
+
+            grid.innerHTML = filtered.map(s => {
+                const imgs = getShoeImages(s);
+                const idx = Math.min(cardSlideIdx[s.id] || 0, imgs.length - 1);
+                const vars = getShoeVars(s);
+                const status = s.status || "Tersedia";
+                const statusCls = status === "Tersedia" ? "bg-emerald-600/90 text-white" : status === "Disewa" ? "bg-amber-600/90 text-white" : "bg-plum-800/85 text-cream-50";
+                const sizesTxt = Array.isArray(s.sizes) && s.sizes.length ? s.sizes.map(z => z.size).join(", ") : "-";
 
                 return `
-                    <div onclick="openProductModal('${shoe.id}')" class="group cursor-pointer bg-[#FBF9F6] rounded-2xl overflow-hidden border border-cream-200 hover:border-plum-300 shadow-sm hover:shadow-md transition-all flex flex-col">
-                        <div class="relative aspect-square bg-cream-100 overflow-hidden">
-                            <img src="${shoe.image || 'https://placehold.co/400x400/EAE4EF/3E2F4C?text=Gallery+Bunda'}" alt="${shoe.name}" loading="lazy"
-                                 onerror="this.src='https://placehold.co/400x400/EAE4EF/3E2F4C?text=Foto+Sepatu'"
-                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            ${statusBadge}
-                            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-plum-800/85 text-cream-50 text-[10px] font-semibold">${genderText}</span>
-                        </div>
-                        <div class="p-3 sm:p-4 flex flex-col flex-1 justify-between">
-                            <div>
-                                <p class="text-[10px] font-medium text-plum-500 mb-0.5">${catLabel}</p>
-                                <h3 class="font-semibold text-plum-900 text-xs sm:text-sm line-clamp-2 group-hover:text-plum-600 transition-colors">${shoe.name}</h3>
-                                <p class="text-plum-600 font-bold text-sm sm:text-base mt-1">${formatRupiah(shoe.price)} <span class="text-[10px] font-normal text-plum-500">/ hari</span></p>
-                            </div>
-                            <div class="mt-2.5 pt-2.5 border-t border-cream-200/70 flex items-center justify-between gap-1">
-                                <div class="flex flex-wrap items-center gap-1">${sizesPreview}${moreCount}</div>
-                                <span class="text-[10px] font-semibold text-plum-600 shrink-0">Detail →</span>
-                            </div>
-                        </div>
+                <div class="bg-[#FBF9F6] rounded-2xl overflow-hidden border border-cream-200 shadow-sm hover:shadow-md transition-all flex flex-col">
+                    <div class="relative aspect-square bg-cream-100 cursor-pointer" onclick="openProductModal('${s.id}')">
+                        <img id="card-img-${s.id}" src="${imgs[idx]}" alt="${s.name}" class="w-full h-full object-cover">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-bold bg-plum-900/80 text-cream-50">${s.category || '-'}</span>
+                        <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[9px] font-bold ${statusCls}">${status}</span>
+                        ${imgs.length > 1 ? `
+                            <button type="button" onclick="event.stopPropagation(); slideCardImg('${s.id}', -1)" class="absolute left-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-plum-900/70 text-white text-xs flex items-center justify-center hover:bg-plum-900">‹</button>
+                            <button type="button" onclick="event.stopPropagation(); slideCardImg('${s.id}', 1)" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-plum-900/70 text-white text-xs flex items-center justify-center hover:bg-plum-900">›</button>
+                            <span id="card-cnt-${s.id}" class="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-[9px] font-bold">${idx + 1}/${imgs.length}</span>
+                        ` : ''}
                     </div>
-                `;
+                    <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2 cursor-pointer" onclick="openProductModal('${s.id}')">
+                        <div class="space-y-1">
+                            <h3 class="font-bold text-xs sm:text-sm text-plum-900 truncate">${s.name}</h3>
+                            <p class="text-xs sm:text-sm font-bold text-plum-700">${rp(s.price)} <span class="text-[10px] font-normal text-plum-500">/ hari</span></p>
+                            ${vars.length ? `<div class="flex flex-wrap gap-1 pt-0.5">${vars.slice(0, 3).map(v => `<span class="px-1.5 py-0.5 rounded bg-plum-50 text-plum-700 border border-plum-200 text-[9px] font-semibold">${v}</span>`).join("")}</div>` : ''}
+                        </div>
+                        <p class="text-[10px] text-plum-500 truncate">Size: ${sizesTxt}</p>
+                    </div>
+                </div>`;
             }).join("");
-        }
-
-        // ==================== MEMBER & STEMPEL ONLINE ====================
-        window.switchMemberTab = (tab) => {
-            const checkForm = document.getElementById("memberCheckForm");
-            const regForm = document.getElementById("memberRegisterForm");
-            const btnCheck = document.getElementById("memberTabCheck");
-            const btnReg = document.getElementById("memberTabReg");
-            document.getElementById("memberMsg").classList.add("hidden");
-            if (tab === "check") {
-                checkForm.classList.remove("hidden"); regForm.classList.add("hidden");
-                btnCheck.className = "flex-1 py-2 rounded-lg bg-plum-700 text-cream-50 transition-all";
-                btnReg.className = "flex-1 py-2 rounded-lg text-plum-700 hover:bg-cream-200/60 transition-all";
-            } else {
-                checkForm.classList.add("hidden"); regForm.classList.remove("hidden");
-                btnReg.className = "flex-1 py-2 rounded-lg bg-plum-700 text-cream-50 transition-all";
-                btnCheck.className = "flex-1 py-2 rounded-lg text-plum-700 hover:bg-cream-200/60 transition-all";
-            }
+            lucide.createIcons();
         };
 
-        function showMemberMsg(text, isError = false) {
-            const el = document.getElementById("memberMsg");
-            el.textContent = text;
-            el.className = isError
-                ? "mt-3 text-xs px-3 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200"
-                : "mt-3 text-xs px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200";
-            el.classList.remove("hidden");
-        }
+        window.slideCardImg = (id, delta) => {
+            const s = allShoes.find(x => x.id === id);
+            if (!s) return;
+            const imgs = getShoeImages(s);
+            if (imgs.length <= 1) return;
+            const next = ((cardSlideIdx[id] || 0) + delta + imgs.length) % imgs.length;
+            cardSlideIdx[id] = next;
+            const imgEl = document.getElementById(`card-img-${id}`);
+            const cntEl = document.getElementById(`card-cnt-${id}`);
+            if (imgEl) imgEl.src = imgs[next];
+            if (cntEl) cntEl.textContent = `${next + 1}/${imgs.length}`;
+        };
 
-        function renderStampsGrid(count = 0) {
+        window.openProductModal = (id) => {
+            const s = allShoes.find(x => x.id === id);
+            if (!s) return;
+            activeShoe = s;
+            modalSlideIdx = 0;
+            selectedModalSize = "";
+            const imgs = getShoeImages(s);
+            const vars = getShoeVars(s);
+
+            document.getElementById("modalShoeImg").src = imgs[0];
+            const showSlide = imgs.length > 1;
+            document.getElementById("modalPrevBtn").classList.toggle("hidden", !showSlide);
+            document.getElementById("modalNextBtn").classList.toggle("hidden", !showSlide);
+            document.getElementById("modalSlideCnt").classList.toggle("hidden", !showSlide);
+            document.getElementById("modalSlideCnt").textContent = `1/${imgs.length}`;
+
+            document.getElementById("modalShoeCat").textContent = s.category || "-";
+            const status = s.status || "Tersedia";
+            const stEl = document.getElementById("modalShoeStatus");
+            stEl.textContent = status;
+            stEl.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold ${status === 'Tersedia' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
+
+            document.getElementById("modalShoeName").textContent = s.name;
+            document.getElementById("modalShoePrice").textContent = `${rp(s.price)} / hari`;
+            document.getElementById("modalShoeDesc").textContent = s.description || "Sepatu bersih, wangi, dan siap pakai untuk acara spesialmu.";
+            document.getElementById("modalShoeVars").innerHTML = vars.map(v => `<span class="px-2 py-0.5 rounded-full bg-plum-50 border border-plum-200 text-plum-800 text-[10px] font-semibold">${v}</span>`).join("");
+
+            const sizes = Array.isArray(s.sizes) && s.sizes.length ? s.sizes : [{ size: "Standar", cm: "-", qty: 1 }];
+            document.getElementById("modalSizesList").innerHTML = sizes.map(z => `
+                <button type="button" onclick="selectModalSize('${z.size}', this)" class="sz-btn px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-300 text-xs font-semibold text-plum-800 hover:border-plum-600 transition-colors">
+                    ${z.size}${z.cm && z.cm !== '-' ? ' (' + z.cm + ' cm)' : ''}
+                </button>`).join("");
+
+            document.getElementById("productModal").classList.remove("hidden");
+            lucide.createIcons();
+        };
+
+        window.closeProductModal = () => document.getElementById("productModal").classList.add("hidden");
+
+        window.slideModalImg = (delta) => {
+            if (!activeShoe) return;
+            const imgs = getShoeImages(activeShoe);
+            if (imgs.length <= 1) return;
+            modalSlideIdx = (modalSlideIdx + delta + imgs.length) % imgs.length;
+            document.getElementById("modalShoeImg").src = imgs[modalSlideIdx];
+            document.getElementById("modalSlideCnt").textContent = `${modalSlideIdx + 1}/${imgs.length}`;
+        };
+
+        window.selectModalSize = (sz, btn) => {
+            selectedModalSize = sz;
+            document.querySelectorAll(".sz-btn").forEach(b => b.className = "sz-btn px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-300 text-xs font-semibold text-plum-800 hover:border-plum-600 transition-colors");
+            btn.className = "sz-btn px-3 py-1.5 rounded-xl bg-plum-700 border border-plum-700 text-xs font-semibold text-cream-50";
+        };
+
+        window.bookViaWa = () => {
+            if (!activeShoe) return;
+            const szTxt = selectedModalSize ? ` ukuran *${selectedModalSize}*` : "";
+            const msg = `Halo Admin Gallery Bunda, saya mau tanya/booking sewa sepatu *${activeShoe.name}*${szTxt} (${rp(activeShoe.price)}/hari). Apakah tersedia?`;
+            window.open(`https://wa.me/6287753979707?text=${encodeURIComponent(msg)}`, "_blank");
+        };
+
+        // ==================== MEMBER & KARTU STEMPEL ONLINE ====================
+        function renderStampsGrid(stamps = 0) {
             const grid = document.getElementById("stampsGrid");
-            const capped = Math.min(Math.max(Number(count) || 0, 0), 10);
-            document.getElementById("cardStampCount").textContent = capped;
+            const rewardLabel = { 4: "5%", 7: "10%", 10: "50%" };
             let html = "";
             for (let i = 1; i <= 10; i++) {
-                if (i <= capped) {
-                    html += `<div class="aspect-square rounded-2xl bg-cream-100 text-plum-800 flex flex-col items-center justify-center shadow-inner font-bold text-xs"><i data-lucide="check" class="w-5 h-5 text-plum-600"></i><span class="text-[9px] mt-0.5">#${i}</span></div>`;
-                } else {
-                    html += `<div class="aspect-square rounded-2xl bg-cream-50/10 border border-dashed border-cream-50/30 flex items-center justify-center text-cream-50/40 font-semibold text-xs">${i}</div>`;
-                }
+                const filled = i <= stamps;
+                html += `
+                <div class="aspect-square rounded-2xl border flex flex-col items-center justify-center text-xs font-bold transition-all ${filled ? 'bg-cream-50 text-plum-900 border-cream-50 shadow-md' : 'bg-plum-900/40 text-plum-200 border-cream-50/20'}">
+                    <span>${filled ? '✓' : i}</span>
+                    ${rewardLabel[i] ? `<span class="text-[9px] font-bold ${filled ? 'text-emerald-700' : 'text-amber-200'}">${rewardLabel[i]}</span>` : ''}
+                </div>`;
             }
             grid.innerHTML = html;
-            lucide.createIcons();
         }
+        renderStampsGrid(0);
 
-        window.registerMember = async (e) => {
-            e.preventDefault();
-            const name = document.getElementById("regMemberName").value.trim();
-            const phone = normalizePhone(document.getElementById("regMemberPhone").value);
-            if (phone.length < 9) return showMemberMsg("Nomor WhatsApp tidak valid.", true);
-            const btn = document.getElementById("btnRegMember");
-            btn.disabled = true; btn.textContent = "Mendaftarkan...";
-            try {
-                const ref = doc(db, "members", phone);
-                const existing = await getDoc(ref);
-                if (existing.exists()) {
-                    const data = existing.data();
-                    document.getElementById("cardMemberName").textContent = data.name;
-                    document.getElementById("cardMemberPhone").textContent = data.phone;
-                    document.getElementById("cardMemberId").textContent = `ID Member: GB-${phone.slice(-4)}`;
-                    renderStampsGrid(data.stamps || 0);
-                    return showMemberMsg("Nomor ini sudah terdaftar sebagai member! Kartu ditampilkan di samping.");
-                }
-                const payload = { name, phone, stamps: 0, createdAt: serverTimestamp() };
-                await setDoc(ref, payload);
-                document.getElementById("cardMemberName").textContent = name;
-                document.getElementById("cardMemberPhone").textContent = phone;
-                document.getElementById("cardMemberId").textContent = `ID Member: GB-${phone.slice(-4)}`;
-                renderStampsGrid(0);
-                document.getElementById("memberRegisterForm").reset();
-                showMemberMsg("Selamat! Pendaftaran member berhasil. Kartu stempelmu sudah aktif.");
-            } catch (err) {
-                showMemberMsg("Gagal mendaftar: " + err.message, true);
-            } finally {
-                btn.disabled = false; btn.textContent = "Daftar Member Sekarang";
-            }
+        window.switchMemberTab = (tab) => {
+            const isCheck = tab === "check";
+            document.getElementById("memberCheckForm").classList.toggle("hidden", !isCheck);
+            document.getElementById("memberRegisterForm").classList.toggle("hidden", isCheck);
+            document.getElementById("memberTabCheck").className = isCheck ? "flex-1 py-2 rounded-lg bg-plum-700 text-cream-50 transition-all" : "flex-1 py-2 rounded-lg text-plum-700 hover:bg-cream-200/60 transition-all";
+            document.getElementById("memberTabReg").className = !isCheck ? "flex-1 py-2 rounded-lg bg-plum-700 text-cream-50 transition-all" : "flex-1 py-2 rounded-lg text-plum-700 hover:bg-cream-200/60 transition-all";
+            document.getElementById("memberMsg").classList.add("hidden");
         };
 
         window.checkMemberCard = async (e) => {
             e.preventDefault();
-            const phone = normalizePhone(document.getElementById("checkMemberPhone").value);
-            const btn = document.getElementById("btnCheckMember");
-            btn.disabled = true; btn.textContent = "Mencari...";
+            const phone = document.getElementById("checkMemberPhone").value.replace(/\D/g, "");
+            const msg = document.getElementById("memberMsg");
             try {
                 const snap = await getDoc(doc(db, "members", phone));
-                if (!snap.exists()) return showMemberMsg("Nomor belum terdaftar. Klik tab 'Daftar Member' untuk membuat kartu baru!", true);
-                const data = snap.data();
-                document.getElementById("cardMemberName").textContent = data.name;
-                document.getElementById("cardMemberPhone").textContent = data.phone;
+                if (!snap.exists()) {
+                    msg.className = "mt-3 text-xs px-3 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200";
+                    msg.textContent = "Nomor belum terdaftar. Silakan klik tab Daftar Member.";
+                    msg.classList.remove("hidden");
+                    return;
+                }
+                const m = snap.data();
+                document.getElementById("cardMemberName").textContent = m.name || "Member";
+                document.getElementById("cardMemberPhone").textContent = m.phone || phone;
+                document.getElementById("cardStampCount").textContent = m.stamps || 0;
                 document.getElementById("cardMemberId").textContent = `ID Member: GB-${phone.slice(-4)}`;
-                renderStampsGrid(data.stamps || 0);
-                showMemberMsg(`Halo ${data.name}! Kamu punya ${data.stamps || 0} stempel.`);
-            } catch (err) {
-                showMemberMsg("Gagal memuat kartu: " + err.message, true);
-            } finally {
-                btn.disabled = false; btn.textContent = "Lihat Kartu Stempel Saya";
-            }
+                renderStampsGrid(Number(m.stamps || 0));
+                msg.className = "mt-3 text-xs px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200";
+                msg.textContent = "Kartu member ditemukan!";
+                msg.classList.remove("hidden");
+            } catch (err) { alert(err.message); }
         };
 
-        // ==================== FAQ, PDF & PRODUK MODAL ====================
-        window.toggleFaq = (btn) => { btn.parentElement.classList.toggle("open"); };
-        window.toggleMobileMenu = () => { document.getElementById("mobileMenu").classList.toggle("hidden"); };
-        window.openTermsPdfModal = () => { document.getElementById("termsPdfModal").classList.remove("hidden"); document.body.classList.add("overflow-hidden"); };
-        window.closeTermsPdfModal = () => { document.getElementById("termsPdfModal").classList.add("hidden"); document.body.classList.remove("overflow-hidden"); };
-
-        window.openProductModal = (id) => {
-            const shoe = allShoes.find(s => s.id === id); if (!shoe) return;
-            selectedProduct = shoe; selectedSizeObj = null;
-            document.getElementById("modalCategoryBadge").textContent = shoe.subCategory ? `${shoe.category} • ${shoe.subCategory}` : shoe.category;
-            document.getElementById("modalGenderBadge").textContent = shoe.gender || "Semua";
-            document.getElementById("modalImage").src = shoe.image || "https://placehold.co/600x600/EAE4EF/3E2F4C?text=Gallery+Bunda";
-            document.getElementById("modalTitle").textContent = shoe.name;
-            document.getElementById("modalPrice").innerHTML = `${formatRupiah(shoe.price)} <span class="text-xs font-normal text-plum-500">/ hari</span>`;
-            document.getElementById("modalDesc").textContent = shoe.description || "Koleksi sepatu bersih, nyaman, dan siap pakai dari Gallery Bunda.";
-            const sb = document.getElementById("modalStatusBadge");
-            sb.className = shoe.status === "Disewa" ? "inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800" : "inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
-            sb.innerHTML = shoe.status === "Disewa" ? `<i data-lucide="clock" class="w-3.5 h-3.5"></i> Sedang Disewa` : `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tersedia`;
-            document.getElementById("modalSizesContainer").innerHTML = (shoe.sizes || []).map((s, idx) => `
-                <button type="button" onclick="selectProductSize(${idx})" id="sizeBtn-${idx}" class="size-option-btn px-3.5 py-2 rounded-xl border border-cream-300 bg-white hover:border-plum-400 text-left transition-all">
-                    <span class="block text-sm font-bold text-plum-900">Size ${s.size}</span>
-                    <span class="block text-[10px] text-plum-600">Insole ${s.cm} cm</span>
-                </button>`).join("");
-            document.getElementById("selectedSizeInfo").classList.add("hidden");
-            document.getElementById("sizeErrorMsg").classList.add("hidden");
-            document.getElementById("productModal").classList.remove("hidden");
-            document.body.classList.add("overflow-hidden");
-            lucide.createIcons();
-        };
-        window.closeProductModal = () => { document.getElementById("productModal").classList.add("hidden"); document.body.classList.remove("overflow-hidden"); };
-        window.selectProductSize = (idx) => {
-            selectedSizeObj = selectedProduct.sizes[idx];
-            document.querySelectorAll(".size-option-btn").forEach((btn, i) => {
-                btn.className = i === idx ? "size-option-btn px-3.5 py-2 rounded-xl border-2 border-plum-600 bg-plum-100 text-left transition-all" : "size-option-btn px-3.5 py-2 rounded-xl border border-cream-300 bg-white text-left transition-all";
-            });
-            document.getElementById("selectedSizeText").textContent = `Size ${selectedSizeObj.size} (${selectedSizeObj.cm} cm)`;
-            document.getElementById("selectedSizeInfo").classList.remove("hidden");
-            document.getElementById("sizeErrorMsg").classList.add("hidden");
-            const msg = `Halo Admin Gallery Bunda, saya mau tanya ketersediaan sewa sepatu:\n\n• Model: *${selectedProduct.name}*\n• Ukuran: *Size ${selectedSizeObj.size} (Insole ${selectedSizeObj.cm} cm)*\n• Harga: ${formatRupiah(selectedProduct.price)} / hari\n\nApakah masih tersedia? Terima kasih!`;
-            document.getElementById("btnAskWA").href = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(msg)}`;
-        };
-        window.validateSizeBeforeWA = (e) => { if (!selectedSizeObj) { e.preventDefault(); document.getElementById("sizeErrorMsg").classList.remove("hidden"); return false; } return true; };
-
-        // ==================== ADMIN AUTH & DASHBOARD ====================
-        window.openAdminEntry = () => { if (currentUser) window.openAdminDashboard("list"); else { document.getElementById("loginErrorMsg").classList.add("hidden"); document.getElementById("adminLoginModal").classList.remove("hidden"); } };
-        window.closeAdminLoginModal = () => document.getElementById("adminLoginModal").classList.add("hidden");
-        window.handleEmailLogin = async (e) => {
+        window.registerMember = async (e) => {
             e.preventDefault();
-            try { await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value); window.closeAdminLoginModal(); window.openAdminDashboard("list"); }
-            catch (err) { const el = document.getElementById("loginErrorMsg"); el.textContent = "Login gagal: " + err.message; el.classList.remove("hidden"); }
-        };
-        window.handleGoogleLogin = async () => {
-            try { await signInWithPopup(auth, googleProvider); window.closeAdminLoginModal(); window.openAdminDashboard("list"); }
-            catch (err) { const el = document.getElementById("loginErrorMsg"); el.textContent = "Login Google gagal: " + err.message; el.classList.remove("hidden"); }
-        };
-        window.handleAdminLogout = async () => { await signOut(auth); window.closeAdminDashboard(); };
-
-        window.openAdminDashboard = (tab = "create") => {
-            if (!currentUser) return window.openAdminEntry();
-            document.getElementById("adminDashboardModal").classList.remove("hidden");
-            window.updateAdminSubCategories();
-            window.switchAdminTab(tab);
-            if (document.getElementById("sizeRowsContainer").children.length === 0) window.addSizeRow("37", "23.5");
-            lucide.createIcons();
-        };
-        window.closeAdminDashboard = () => document.getElementById("adminDashboardModal").classList.add("hidden");
-
-        window.updateAdminSubCategories = () => {
-            const cat = document.getElementById("shoeCategory").value;
-            const grp = document.getElementById("adminSubCategoryGroup");
-            const sel = document.getElementById("shoeSubCategory");
-            if (SUB_CATEGORIES[cat]) {
-                grp.classList.remove("hidden");
-                sel.innerHTML = SUB_CATEGORIES[cat].map(s => `<option value="${s}">${s}</option>`).join("");
-            } else {
-                grp.classList.add("hidden");
-                sel.innerHTML = `<option value="">-</option>`;
-            }
-        };
-
-        window.switchAdminTab = (tab) => {
-            const form = document.getElementById("shoeForm"), listSec = document.getElementById("adminListSection"), memSec = document.getElementById("adminMembersSection");
-            const tC = document.getElementById("tabCreateBtn"), tL = document.getElementById("tabListBtn"), tM = document.getElementById("tabMembersBtn");
-            [form, listSec, memSec].forEach(el => el.classList.add("hidden"));
-            [tC, tL, tM].forEach(el => el.className = "px-3 py-1 rounded-md text-plum-200 hover:text-white font-semibold");
-            if (tab === "create") { form.classList.remove("hidden"); tC.className = "px-3 py-1 rounded-md bg-plum-500 text-white font-semibold"; }
-            else if (tab === "list") { listSec.classList.remove("hidden"); tL.className = "px-3 py-1 rounded-md bg-plum-500 text-white font-semibold"; renderAdminList(); }
-            else { memSec.classList.remove("hidden"); tM.className = "px-3 py-1 rounded-md bg-plum-500 text-white font-semibold"; renderAdminMembersList(); }
-        };
-
-        window.addSizeRow = (sizeVal = "", cmVal = "") => {
-            const container = document.getElementById("sizeRowsContainer");
-            const row = document.createElement("div"); row.className = "size-row flex items-center gap-2";
-            row.innerHTML = `<input type="text" placeholder="Size" value="${sizeVal}" required class="size-input w-1/2 px-3 py-2 rounded-lg bg-white border border-cream-200 text-xs"><input type="text" placeholder="Insole cm" value="${cmVal}" required class="cm-input w-1/2 px-3 py-2 rounded-lg bg-white border border-cream-200 text-xs"><button type="button" onclick="this.parentElement.remove()" class="p-2 rounded-lg text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`;
-            container.appendChild(row); lucide.createIcons();
-        };
-
-        window.previewUploadedImage = (e) => {
-            const file = e.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                const img = new Image();
-                img.onload = () => {
-                    const c = document.createElement("canvas"); const max = 700;
-                    let w = img.width, h = img.height;
-                    if (w > h && w > max) { h *= max / w; w = max; } else if (h > max) { w *= max / h; h = max; }
-                    c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
-                    uploadedBase64Image = c.toDataURL("image/jpeg", 0.72);
-                    document.getElementById("imagePreview").src = uploadedBase64Image;
-                    document.getElementById("imagePreviewWrap").classList.remove("hidden");
-                }; img.src = ev.target.result;
-            }; reader.readAsDataURL(file);
-        };
-        window.previewUrlImage = (e) => { const u = e.target.value.trim(); if (u) { uploadedBase64Image = ""; document.getElementById("imagePreview").src = u; document.getElementById("imagePreviewWrap").classList.remove("hidden"); } };
-        window.resetShoeForm = () => { document.getElementById("shoeForm").reset(); document.getElementById("editShoeId").value = ""; uploadedBase64Image = ""; document.getElementById("imagePreviewWrap").classList.add("hidden"); document.getElementById("sizeRowsContainer").innerHTML = ""; window.addSizeRow("37", "23.5"); window.updateAdminSubCategories(); document.getElementById("btnSaveShoe").textContent = "Simpan ke Katalog"; };
-
-        window.saveShoe = async (e) => {
-            e.preventDefault(); if (!currentUser) return;
-            const btn = document.getElementById("btnSaveShoe"); btn.disabled = true; btn.textContent = "Menyimpan...";
-            const editId = document.getElementById("editShoeId").value;
-            const sizes = []; document.querySelectorAll("#sizeRowsContainer .size-row").forEach(r => { const sz = r.querySelector(".size-input").value.trim(), cm = r.querySelector(".cm-input").value.trim(); if (sz) sizes.push({ size: sz, cm: cm || "-" }); });
-            const payload = {
-                name: document.getElementById("shoeName").value.trim(),
-                category: document.getElementById("shoeCategory").value,
-                subCategory: document.getElementById("shoeSubCategory").value || "",
-                gender: document.getElementById("shoeGender").value,
-                price: Number(document.getElementById("shoePrice").value),
-                status: document.getElementById("shoeStatus").value,
-                description: document.getElementById("shoeDesc").value.trim(),
-                image: uploadedBase64Image || document.getElementById("shoeImageUrl").value.trim() || "https://placehold.co/600x600/EAE4EF/3E2F4C?text=Gallery+Bunda",
-                sizes, updatedAt: serverTimestamp()
-            };
+            const name = document.getElementById("regMemberName").value.trim();
+            const rawPhone = document.getElementById("regMemberPhone").value.trim();
+            const phone = rawPhone.replace(/\D/g, "");
+            const msg = document.getElementById("memberMsg");
             try {
-                if (editId) await updateDoc(doc(db, "shoes", editId), payload);
-                else { payload.createdAt = serverTimestamp(); await addDoc(shoesColRef, payload); }
-                window.resetShoeForm(); window.switchAdminTab("list");
-            } catch (err) { alert("Gagal menyimpan: " + err.message); }
-            finally { btn.disabled = false; btn.textContent = "Simpan ke Katalog"; }
+                await setDoc(doc(db, "members", phone), { name, phone: rawPhone, stamps: 0, createdAt: serverTimestamp() }, { merge: true });
+                document.getElementById("cardMemberName").textContent = name;
+                document.getElementById("cardMemberPhone").textContent = rawPhone;
+                document.getElementById("cardStampCount").textContent = 0;
+                document.getElementById("cardMemberId").textContent = `ID Member: GB-${phone.slice(-4)}`;
+                renderStampsGrid(0);
+                msg.className = "mt-3 text-xs px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200";
+                msg.textContent = "Pendaftaran berhasil! Kartu stempelmu sudah aktif.";
+                msg.classList.remove("hidden");
+                e.target.reset();
+            } catch (err) { alert(err.message); }
         };
 
-        function renderAdminList() {
-            const el = document.getElementById("adminCatalogList"); if (!el) return;
-            const real = allShoes.filter(s => !s.isSample);
-            if (real.length === 0) { el.innerHTML = `<div class="text-center py-8 text-sm text-plum-600">Belum ada sepatu di Firestore. Klik tab Tambah/Edit!</div>`; return; }
-            el.innerHTML = real.map(s => `
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-cream-50 border border-cream-200">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <img src="${s.image}" class="w-12 h-12 rounded-lg object-cover border border-cream-200 shrink-0">
-                        <div class="min-w-0"><p class="font-semibold text-sm text-plum-900 truncate">${s.name}</p><p class="text-xs text-plum-600">${s.category}${s.subCategory ? ' • '+s.subCategory : ''} • ${s.gender || 'Semua'} • ${formatRupiah(s.price)}/hari</p></div>
-                    </div>
-                    <div class="flex gap-1.5 shrink-0">
-                        <button onclick="editShoe('${s.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-cream-300 text-plum-800 text-xs font-semibold">Edit</button>
-                        <button onclick="deleteShoe('${s.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">Hapus</button>
-                    </div>
-                </div>`).join("");
-        }
-
-        function renderAdminMembersList() {
-            const el = document.getElementById("adminMembersList"); if (!el) return;
-            if (allMembers.length === 0) { el.innerHTML = `<div class="text-center py-8 text-sm text-plum-600">Belum ada member terdaftar.</div>`; return; }
-            el.innerHTML = allMembers.map(m => `
-                <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-cream-50 border border-cream-200">
-                    <div><p class="font-semibold text-sm text-plum-900">${m.name}</p><p class="text-xs text-plum-600">WA: ${m.phone} • <strong>${m.stamps || 0} / 10 Stempel</strong></p></div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="updateMemberStamp('${m.id}', ${(m.stamps || 0) - 1})" class="px-2.5 py-1.5 rounded-lg bg-white border border-cream-300 text-plum-800 text-xs font-semibold">-1</button>
-                        <button onclick="updateMemberStamp('${m.id}', ${(m.stamps || 0) + 1})" class="px-3 py-1.5 rounded-lg bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold">+1 Stempel</button>
-                        <button onclick="updateMemberStamp('${m.id}', 0)" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">Reset</button>
-                    </div>
-                </div>`).join("");
-        }
-
-        window.updateMemberStamp = async (id, newCount) => {
-            const val = Math.min(Math.max(newCount, 0), 10);
-            try { await updateDoc(doc(db, "members", id), { stamps: val }); } catch (err) { alert("Gagal update stempel: " + err.message); }
-        };
-
-        window.editShoe = (id) => {
-            const s = allShoes.find(x => x.id === id); if (!s) return;
-            window.switchAdminTab("create");
-            document.getElementById("editShoeId").value = s.id;
-            document.getElementById("shoeName").value = s.name || "";
-            document.getElementById("shoeCategory").value = s.category || "Boots";
-            window.updateAdminSubCategories();
-            if (s.subCategory) document.getElementById("shoeSubCategory").value = s.subCategory;
-            document.getElementById("shoeGender").value = s.gender || "Semua";
-            document.getElementById("shoePrice").value = s.price || 0;
-            document.getElementById("shoeStatus").value = s.status || "Tersedia";
-            document.getElementById("shoeDesc").value = s.description || "";
-            document.getElementById("shoeImageUrl").value = (s.image || "").startsWith("http") ? s.image : "";
-            uploadedBase64Image = (s.image || "").startsWith("data:") ? s.image : "";
-            if (s.image) { document.getElementById("imagePreview").src = s.image; document.getElementById("imagePreviewWrap").classList.remove("hidden"); }
-            document.getElementById("sizeRowsContainer").innerHTML = "";
-            (s.sizes || []).forEach(sz => window.addSizeRow(sz.size, sz.cm));
-            document.getElementById("btnSaveShoe").textContent = "Update Sepatu";
-        };
-        window.deleteShoe = async (id) => { if (confirm("Yakin hapus sepatu ini?")) { try { await deleteDoc(doc(db, "shoes", id)); } catch (err) { alert(err.message); } } };
+        lucide.createIcons();
     </script>
 </body>
 </html>
