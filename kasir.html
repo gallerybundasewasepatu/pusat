@@ -119,6 +119,43 @@
                     </div>
                 </div>
 
+                <!-- Panel Pendapatan Harian + Save PDF -->
+                <div class="bg-[#FBF9F6] rounded-2xl p-5 border border-cream-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif text-lg font-bold text-plum-900 flex items-center gap-2">
+                                <i data-lucide="calendar-check" class="w-5 h-5 text-emerald-600"></i> Pendapatan Harian
+                            </h2>
+                            <p class="text-xs text-plum-600">Rekap uang masuk (DP & Pelunasan) serta pengeluaran per tanggal.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="date" id="dailyDate" onchange="renderDailySummary()" class="px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-300 text-xs font-semibold text-plum-900">
+                            <button onclick="printDailyReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition-colors">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Save PDF Harian
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <p class="text-[10px] font-semibold uppercase text-emerald-700">Uang Masuk Hari Ini</p>
+                            <p id="dailyIncome" class="font-serif text-xl font-bold text-emerald-800 mt-0.5">Rp 0</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                            <p class="text-[10px] font-semibold uppercase text-rose-700">Pengeluaran Hari Ini</p>
+                            <p id="dailyExpense" class="font-serif text-xl font-bold text-rose-800 mt-0.5">Rp 0</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-plum-50 border border-plum-200">
+                            <p class="text-[10px] font-semibold uppercase text-plum-700">Bersih Harian</p>
+                            <p id="dailyNet" class="font-serif text-xl font-bold text-plum-900 mt-0.5">Rp 0</p>
+                        </div>
+                    </div>
+
+                    <div id="dailyPaymentsList" class="space-y-2 text-xs text-plum-700">
+                        <p class="text-plum-500">Memuat transaksi harian...</p>
+                    </div>
+                </div>
+
                 <!-- Ringkasan Kondisi Stok -->
                 <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 text-center">
                     <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
@@ -490,7 +527,6 @@
                     </div>
                 </div>
 
-                <!-- Pilih Variasi Multi-Select (Bisa lebih dari 2) -->
                 <div class="p-3 rounded-2xl bg-cream-50 border border-cream-200 space-y-2">
                     <label class="block text-xs font-semibold text-plum-800">Pilih Variasi (Bisa pilih lebih dari 1)</label>
                     <div id="variationCheckboxes" class="flex flex-wrap gap-2 text-xs">
@@ -625,6 +661,7 @@
         const tomorrowStr = tomorrowDate.toISOString().slice(0, 10);
 
         document.getElementById("financeMonth").value = todayStr.slice(0, 7);
+        document.getElementById("dailyDate").value = todayStr;
         document.getElementById("posStartDate").value = todayStr;
         document.getElementById("posEndDate").value = tomorrowStr;
         lucide.createIcons();
@@ -1621,7 +1658,110 @@
             window.renderMembers();
             window.renderStock();
             window.renderFinance();
+            window.renderDailySummary();
         }
+
+        // ==================== PENDAPATAN HARIAN & SAVE PDF ====================
+        function getDailyData(dateStr) {
+            const payRows = [];
+            allTransactions.forEach(t => {
+                if (Array.isArray(t.payments) && t.payments.length) {
+                    t.payments
+                        .filter(p => (p.date || "") === dateStr)
+                        .forEach(p => {
+                            payRows.push({
+                                name: t.customerName || "-",
+                                shoe: getTxSummary(t),
+                                label: p.label || t.payStatus || "Bayar",
+                                method: p.method || "-",
+                                amount: Number(p.amount || 0)
+                            });
+                        });
+                } else if ((t.bookingDate || t.startDate || "") === dateStr && Number(t.paid || 0) > 0) {
+                    payRows.push({
+                        name: t.customerName || "-",
+                        shoe: getTxSummary(t),
+                        label: t.payStatus || "Bayar",
+                        method: t.payMethod || "-",
+                        amount: Number(t.paid || 0)
+                    });
+                }
+            });
+
+            const expRows = allExpenses.filter(e => (e.date || "") === dateStr);
+            const income = payRows.reduce((a, b) => a + b.amount, 0);
+            const expense = expRows.reduce((a, b) => a + Number(b.amount || 0), 0);
+            return { payRows, expRows, income, expense, net: income - expense };
+        }
+
+        window.renderDailySummary = () => {
+            const dateInput = document.getElementById("dailyDate");
+            if (!dateInput) return;
+            const dateStr = dateInput.value || todayStr;
+            const { payRows, income, expense, net } = getDailyData(dateStr);
+
+            document.getElementById("dailyIncome").textContent = rp(income);
+            document.getElementById("dailyExpense").textContent = rp(expense);
+            document.getElementById("dailyNet").textContent = rp(net);
+
+            const listEl = document.getElementById("dailyPaymentsList");
+            if (!payRows.length) {
+                listEl.innerHTML = `<p class="text-xs text-plum-500 py-2 text-center bg-cream-50 rounded-xl border border-dashed border-cream-300">Belum ada uang masuk pada tanggal ${dateStr}.</p>`;
+                return;
+            }
+            listEl.innerHTML = payRows.map(p => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-cream-50 border border-cream-200">
+                    <div class="min-w-0">
+                        <p class="font-bold text-plum-900 truncate">${p.name} <span class="font-normal text-plum-500">• ${p.label} (${p.method})</span></p>
+                        <p class="text-[11px] text-plum-600 truncate">${p.shoe}</p>
+                    </div>
+                    <strong class="text-emerald-700 shrink-0">+ ${rp(p.amount)}</strong>
+                </div>
+            `).join("");
+        };
+
+        window.printDailyReport = () => {
+            const dateStr = document.getElementById("dailyDate").value || todayStr;
+            const { payRows, expRows, income, expense, net } = getDailyData(dateStr);
+            const title = `Laporan Pendapatan Harian (${dateStr}) - Gallery Bunda`;
+
+            const payTable = payRows.length
+                ? `<table><thead><tr><th>No</th><th>Customer</th><th>Pesanan</th><th>Keterangan</th><th>Metode</th><th>Nominal</th></tr></thead><tbody>` +
+                  payRows.map((p, i) => `<tr><td>${i + 1}</td><td>${p.name}</td><td>${p.shoe}</td><td>${p.label}</td><td>${p.method}</td><td>${rp(p.amount)}</td></tr>`).join("") +
+                  `</tbody></table>`
+                : `<p style="font-size:12px;color:#666;">Tidak ada pemasukan pada tanggal ini.</p>`;
+
+            const expTable = expRows.length
+                ? `<table><thead><tr><th>No</th><th>Kategori</th><th>Catatan</th><th>Nominal</th></tr></thead><tbody>` +
+                  expRows.map((e, i) => `<tr><td>${i + 1}</td><td>${e.category || '-'}</td><td>${e.note}</td><td>${rp(e.amount)}</td></tr>`).join("") +
+                  `</tbody></table>`
+                : `<p style="font-size:12px;color:#666;">Tidak ada pengeluaran pada tanggal ini.</p>`;
+
+            const w = window.open("", "_blank");
+            w.document.write(`<!DOCTYPE html><html><head><title>${title}</title><style>
+                body{font-family:Arial,sans-serif;padding:24px;color:#2E2239}
+                h1{font-size:18px;margin-bottom:4px}
+                h3{font-size:14px;margin-top:18px;margin-bottom:6px}
+                .summary{display:flex;gap:16px;margin:12px 0;padding:12px;background:#F5F2F7;border:1px solid #D8CEE2;border-radius:8px;font-size:13px}
+                table{width:100%;border-collapse:collapse;font-size:12px}
+                th,td{border:1px solid #ccc;padding:6px;text-align:left}
+                th{background:#EAE4EF}
+            </style></head><body>
+                <h1>${title}</h1>
+                <p style="font-size:11px;color:#666;">Dicetak pada: ${new Date().toLocaleString("id-ID")}</p>
+                <div class="summary">
+                    <div><strong>Uang Masuk:</strong> ${rp(income)}</div>
+                    <div><strong>Pengeluaran:</strong> ${rp(expense)}</div>
+                    <div><strong>Bersih Harian:</strong> ${rp(net)}</div>
+                </div>
+                <h3>Rincian Uang Masuk (DP & Pelunasan)</h3>
+                ${payTable}
+                <h3>Rincian Pengeluaran</h3>
+                ${expTable}
+                <script>window.onload=()=>window.print();<\/script>
+            </body></html>`);
+            w.document.close();
+        };
 
         window.renderBookings = () => {
             const el = document.getElementById("bookingsList");
