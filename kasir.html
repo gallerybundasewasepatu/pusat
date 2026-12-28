@@ -435,7 +435,6 @@
                 <h3 class="font-serif text-lg font-bold text-plum-900">Nota Digital</h3>
                 <button onclick="closeReceiptModal()" class="p-1.5 rounded-full hover:bg-plum-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <!-- Area Nota yang akan di-render jadi Gambar PNG -->
             <div id="receiptCanvasArea" class="bg-[#F9F6F2] rounded-2xl p-5 border-2 border-dashed border-plum-200 text-plum-900 space-y-4"></div>
             <div class="grid grid-cols-2 gap-2">
                 <button onclick="downloadReceiptPng()" id="btnDownloadNota" class="py-2.5 px-3 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold flex items-center justify-center gap-1.5">
@@ -448,13 +447,13 @@
         </div>
     </div>
 
-    <!-- MODAL LIHAT DETAIL BOOKING -->
+    <!-- MODAL LIHAT DETAIL & EDIT BOOKING -->
     <div id="bookingDetailModal" class="fixed inset-0 z-50 hidden bg-plum-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-[#FBF9F6] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cream-200 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-cream-200">
                 <div>
                     <h3 class="font-serif text-lg font-bold text-plum-900">Detail Pesanan Booking</h3>
-                    <p class="text-[11px] text-plum-500">Ringkasan penyewa, pembayaran & daftar sepatu</p>
+                    <p class="text-[11px] text-plum-500">Ringkasan penyewa, pembayaran & edit daftar sepatu</p>
                 </div>
                 <button onclick="closeBookingDetail()" class="p-1.5 rounded-full hover:bg-plum-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
@@ -618,6 +617,8 @@
         let uploadedImages = [];
         const slideIndexMap = {};
         let activeReceiptTx = null;
+        let editingTxId = null;
+        let editingItems = [];
 
         const todayStr = new Date().toISOString().slice(0, 10);
         const tomorrowDate = new Date(); tomorrowDate.setDate(tomorrowDate.getDate() + 1);
@@ -1088,69 +1089,264 @@
             finally { btn.disabled = false; btn.textContent = "Simpan Transaksi"; }
         };
 
-        // ==================== DETAIL BOOKING POP-UP ====================
-        window.openBookingDetail = (id) => {
+        // ==================== DETAIL & EDIT PESANAN BOOKING ====================
+        window.openBookingDetail = (id, editMode = false) => {
             const t = allTransactions.find(x => x.id === id);
             if (!t) return;
-            const items = getTxItems(t);
-            const days = t.days || rentalDays(t.startDate, t.endDate);
-            const totalQty = items.reduce((a, b) => a + Number(b.qty || 1), 0);
-            const payments = Array.isArray(t.payments) ? t.payments : [];
-            const inputDate = t.bookingDate || (payments[0] ? payments[0].date : "") || (t.createdAt && t.createdAt.toDate ? t.createdAt.toDate().toISOString().slice(0, 10) : "-");
+            editingTxId = id;
 
-            const html = `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div class="p-3.5 rounded-2xl bg-white border border-cream-200 space-y-1.5">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-plum-500">Data Penyewa & Jadwal</p>
-                        <p class="font-bold text-sm text-plum-900">${t.customerName}</p>
-                        <p class="text-plum-700">${t.customerPhone}</p>
-                        <div class="pt-1 border-t border-cream-100 space-y-1">
-                            <p><span class="text-plum-500">Tgl Input:</span> <strong>${inputDate}</strong></p>
-                            <p><span class="text-plum-500">Tgl Sewa:</span> <strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong> (${days} hr)</p>
-                            <p><span class="text-plum-500">Jaminan:</span> <strong>${t.guarantee || '-'}</strong></p>
+            if (!editMode) {
+                const items = getTxItems(t);
+                const days = t.days || rentalDays(t.startDate, t.endDate);
+                const totalQty = items.reduce((a, b) => a + Number(b.qty || 1), 0);
+                const payments = Array.isArray(t.payments) ? t.payments : [];
+                const inputDate = t.bookingDate || (payments[0] ? payments[0].date : "") || (t.createdAt && t.createdAt.toDate ? t.createdAt.toDate().toISOString().slice(0, 10) : "-");
+
+                const html = `
+                    <div class="flex justify-end">
+                        <button type="button" onclick="startEditBooking('${t.id}')" class="px-3.5 py-1.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold flex items-center gap-1.5">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit / Tambah Pesanan
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-white border border-cream-200 space-y-1.5">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-plum-500">Data Penyewa & Jadwal</p>
+                            <p class="font-bold text-sm text-plum-900">${t.customerName}</p>
+                            <p class="text-plum-700">${t.customerPhone}</p>
+                            <div class="pt-1 border-t border-cream-100 space-y-1">
+                                <p><span class="text-plum-500">Tgl Input:</span> <strong>${inputDate}</strong></p>
+                                <p><span class="text-plum-500">Tgl Sewa:</span> <strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong> (${days} hr)</p>
+                                <p><span class="text-plum-500">Jaminan:</span> <strong>${t.guarantee || '-'}</strong></p>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white border border-cream-200 space-y-1.5">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-plum-500">Status & Ringkasan Biaya</p>
+                            <div class="flex flex-wrap gap-1.5 pb-1">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.orderStatus === 'Selesai' ? 'bg-cream-200 text-plum-700' : t.orderStatus === 'Disewa' ? 'bg-amber-100 text-amber-800' : 'bg-plum-100 text-plum-800'}">${t.orderStatus}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.payStatus === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${t.payStatus}</span>
+                            </div>
+                            <p class="flex justify-between"><span class="text-plum-500">Total:</span> <strong>${rp(t.total)}</strong></p>
+                            <p class="flex justify-between"><span class="text-plum-500">Dibayar:</span> <strong class="text-emerald-700">${rp(t.paid)}</strong></p>
+                            <p class="flex justify-between"><span class="text-plum-500">Sisa:</span> <strong class="${t.remaining > 0 ? 'text-rose-700' : 'text-plum-700'}">${rp(t.remaining)}</strong></p>
                         </div>
                     </div>
-                    <div class="p-3.5 rounded-2xl bg-white border border-cream-200 space-y-1.5">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-plum-500">Status & Ringkasan Biaya</p>
-                        <div class="flex flex-wrap gap-1.5 pb-1">
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.orderStatus === 'Selesai' ? 'bg-cream-200 text-plum-700' : t.orderStatus === 'Disewa' ? 'bg-amber-100 text-amber-800' : 'bg-plum-100 text-plum-800'}">${t.orderStatus}</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.payStatus === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${t.payStatus}</span>
+
+                    ${payments.length ? `
+                    <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs space-y-1.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Riwayat Pembayaran</p>
+                        ${payments.map(p => `<div class="flex justify-between items-center"><span>${p.date} • <strong>${p.label}</strong> (${p.method || '-'})</span><strong class="text-emerald-800">${rp(p.amount)}</strong></div>`).join("")}
+                    </div>` : ''}
+
+                    <div class="space-y-2">
+                        <p class="text-xs font-bold text-plum-800">Daftar Sepatu (${totalQty} pcs)</p>
+                        <div class="space-y-2">
+                            ${items.map(item => {
+                                const shoeRef = allShoes.find(s => s.id === item.shoeId);
+                                const img = item.image || (shoeRef ? getShoeImages(shoeRef)[0] : "https://placehold.co/150x150/EAE4EF/3E2F4C?text=GB");
+                                return `
+                                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-cream-200">
+                                    <img src="${img}" class="w-14 h-14 rounded-lg object-cover border border-cream-200 shrink-0">
+                                    <div class="min-w-0 flex-1 text-xs space-y-0.5">
+                                        <p class="font-bold text-plum-900 truncate">${item.shoeName}</p>
+                                        <p class="text-plum-700">Size: <strong>${item.size || '-'}</strong> &nbsp;•&nbsp; Qty: <strong>${item.qty || 1} pcs</strong></p>
+                                        ${item.note ? `<p class="text-[11px] text-plum-500 italic">Catatan: ${item.note}</p>` : ''}
+                                    </div>
+                                </div>`;
+                            }).join("")}
                         </div>
-                        <p class="flex justify-between"><span class="text-plum-500">Total:</span> <strong>${rp(t.total)}</strong></p>
-                        <p class="flex justify-between"><span class="text-plum-500">Dibayar:</span> <strong class="text-emerald-700">${rp(t.paid)}</strong></p>
-                        <p class="flex justify-between"><span class="text-plum-500">Sisa:</span> <strong class="${t.remaining > 0 ? 'text-rose-700' : 'text-plum-700'}">${rp(t.remaining)}</strong></p>
+                    </div>`;
+                document.getElementById("bookingDetailContent").innerHTML = html;
+                document.getElementById("bookingDetailModal").classList.remove("hidden");
+                lucide.createIcons();
+            } else {
+                renderEditBookingForm(t);
+            }
+        };
+
+        window.startEditBooking = (id) => {
+            const t = allTransactions.find(x => x.id === id);
+            if (!t) return;
+            editingTxId = id;
+            editingItems = getTxItems(t).map(item => ({ ...item }));
+            renderEditBookingForm(t);
+        };
+
+        function renderEditBookingForm(t) {
+            const shoeOptions = allShoes.map(s => `<option value="${s.id}" data-price="${s.price || 0}">${s.name} (${rp(s.price)}/hr)</option>`).join("");
+            const html = `
+                <form onsubmit="saveEditedBooking(event)" class="space-y-4 text-xs">
+                    <div class="grid grid-cols-2 gap-2.5 p-3 rounded-2xl bg-white border border-cream-200">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-plum-700 mb-1">Tanggal Ambil</label>
+                            <input type="date" id="edStartDate" value="${t.startDate || todayStr}" onchange="recalcEditTotal()" required class="w-full px-2.5 py-1.5 rounded-lg bg-cream-50 border border-cream-300">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-plum-700 mb-1">Tanggal Kembali</label>
+                            <input type="date" id="edEndDate" value="${t.endDate || tomorrowStr}" onchange="recalcEditTotal()" required class="w-full px-2.5 py-1.5 rounded-lg bg-cream-50 border border-cream-300">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-[10px] font-semibold text-plum-700 mb-1">Jaminan</label>
+                            <input type="text" id="edGuarantee" value="${t.guarantee || ''}" placeholder="Contoh: KTP Asli" class="w-full px-2.5 py-1.5 rounded-lg bg-cream-50 border border-cream-300">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <p class="font-bold text-plum-800">Daftar Sepatu (Ubah / Hapus)</p>
+                        <div id="editItemsList" class="space-y-2"></div>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-plum-50 border border-plum-200 space-y-2">
+                        <p class="font-bold text-plum-900">+ Tambah Sepatu Lain</p>
+                        <div class="grid grid-cols-12 gap-1.5">
+                            <select id="edAddShoeId" onchange="updateEditAddSizeOpts()" class="col-span-12 px-2 py-1.5 rounded-lg bg-white border border-cream-300">
+                                <option value="">-- Pilih Sepatu --</option>
+                                ${shoeOptions}
+                            </select>
+                            <select id="edAddSize" class="col-span-4 px-2 py-1.5 rounded-lg bg-white border border-cream-300">
+                                <option value="Standar">Standar</option>
+                            </select>
+                            <input type="number" id="edAddQty" min="1" value="1" placeholder="Qty" class="col-span-3 px-2 py-1.5 rounded-lg bg-white border border-cream-300">
+                            <button type="button" onclick="addEditBookingItem()" class="col-span-5 py-1.5 rounded-lg bg-plum-700 hover:bg-plum-800 text-cream-50 font-semibold">+ Tambahkan</button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-2xl bg-white border border-cream-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="font-bold text-plum-800">Total Harga Baru (Rp)</label>
+                            <input type="number" id="edTotal" min="0" value="${t.total || 0}" required class="w-36 px-2.5 py-1.5 rounded-lg bg-plum-50 border border-plum-300 text-right font-bold text-plum-900">
+                        </div>
+                        <p class="text-[11px] text-plum-600 flex justify-between"><span>Sudah Dibayar:</span> <strong class="text-emerald-700">${rp(t.paid || 0)}</strong></p>
+                        <p id="edInfoDays" class="text-[10px] text-plum-500">Durasi otomatis dihitung ulang${t.discountPct > 0 ? ` • Diskon member ${t.discountPct}% tetap berlaku` : ''}.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" onclick="openBookingDetail('${t.id}', false)" class="py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-plum-900 font-semibold">Batal</button>
+                        <button type="submit" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Simpan Perubahan</button>
+                    </div>
+                </form>`;
+            document.getElementById("bookingDetailContent").innerHTML = html;
+            renderEditItemsList();
+            lucide.createIcons();
+        }
+
+        window.renderEditItemsList = () => {
+            const wrap = document.getElementById("editItemsList");
+            if (!wrap) return;
+            if (!editingItems.length) {
+                wrap.innerHTML = `<p class="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 p-2 rounded-lg text-center">Belum ada sepatu. Tambahkan minimal 1 sepatu di bawah.</p>`;
+                return;
+            }
+            wrap.innerHTML = editingItems.map((item, idx) => `
+                <div class="p-2.5 rounded-xl bg-white border border-cream-200 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="font-bold text-plum-900 truncate">${item.shoeName}</p>
+                        <button type="button" onclick="removeEditItem(${idx})" class="text-rose-700 font-bold text-[11px] hover:underline shrink-0">Hapus</button>
+                    </div>
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <input type="text" value="${item.size || ''}" onchange="updateEditItemField(${idx}, 'size', this.value)" placeholder="Size" class="col-span-3 px-2 py-1 rounded bg-cream-50 border border-cream-300 text-[11px]">
+                        <input type="number" min="1" value="${item.qty || 1}" onchange="updateEditItemField(${idx}, 'qty', Math.max(1, Number(this.value || 1)))" placeholder="Qty" class="col-span-2 px-2 py-1 rounded bg-cream-50 border border-cream-300 text-[11px]">
+                        <input type="text" value="${item.note || ''}" onchange="updateEditItemField(${idx}, 'note', this.value)" placeholder="Catatan..." class="col-span-7 px-2 py-1 rounded bg-cream-50 border border-cream-300 text-[11px]">
                     </div>
                 </div>
-
-                ${payments.length ? `
-                <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs space-y-1.5">
-                    <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Riwayat Pembayaran</p>
-                    ${payments.map(p => `<div class="flex justify-between items-center"><span>${p.date} • <strong>${p.label}</strong> (${p.method || '-'})</span><strong class="text-emerald-800">${rp(p.amount)}</strong></div>`).join("")}
-                </div>` : ''}
-
-                <div class="space-y-2">
-                    <p class="text-xs font-bold text-plum-800">Daftar Sepatu (${totalQty} pcs)</p>
-                    <div class="space-y-2">
-                        ${items.map(item => {
-                            const shoeRef = allShoes.find(s => s.id === item.shoeId);
-                            const img = item.image || (shoeRef ? getShoeImages(shoeRef)[0] : "https://placehold.co/150x150/EAE4EF/3E2F4C?text=GB");
-                            return `
-                            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-cream-200">
-                                <img src="${img}" class="w-14 h-14 rounded-lg object-cover border border-cream-200 shrink-0">
-                                <div class="min-w-0 flex-1 text-xs space-y-0.5">
-                                    <p class="font-bold text-plum-900 truncate">${item.shoeName}</p>
-                                    <p class="text-plum-700">Size: <strong>${item.size || '-'}</strong> &nbsp;•&nbsp; Qty: <strong>${item.qty || 1} pcs</strong></p>
-                                    ${item.note ? `<p class="text-[11px] text-plum-500 italic">Catatan: ${item.note}</p>` : ''}
-                                </div>
-                            </div>`;
-                        }).join("")}
-                    </div>
-                </div>`;
-            document.getElementById("bookingDetailContent").innerHTML = html;
-            document.getElementById("bookingDetailModal").classList.remove("hidden");
-            lucide.createIcons();
+            `).join("");
         };
-        window.closeBookingDetail = () => document.getElementById("bookingDetailModal").classList.add("hidden");
+
+        window.updateEditItemField = (idx, field, val) => {
+            if (!editingItems[idx]) return;
+            editingItems[idx][field] = val;
+            if (field === "qty") window.recalcEditTotal();
+        };
+
+        window.removeEditItem = (idx) => {
+            editingItems.splice(idx, 1);
+            renderEditItemsList();
+            window.recalcEditTotal();
+        };
+
+        window.updateEditAddSizeOpts = () => {
+            const shoeId = document.getElementById("edAddShoeId").value;
+            const s = allShoes.find(x => x.id === shoeId);
+            const sel = document.getElementById("edAddSize");
+            if (!s || !Array.isArray(s.sizes) || !s.sizes.length) {
+                sel.innerHTML = `<option value="Standar">Standar</option>`;
+                return;
+            }
+            sel.innerHTML = s.sizes.map(z => `<option value="${z.size}">Size ${z.size}</option>`).join("");
+        };
+
+        window.addEditBookingItem = () => {
+            const shoeId = document.getElementById("edAddShoeId").value;
+            const s = allShoes.find(x => x.id === shoeId);
+            if (!s) { alert("Pilih sepatu terlebih dahulu!"); return; }
+            const size = document.getElementById("edAddSize").value || "-";
+            const qty = Math.max(1, Number(document.getElementById("edAddQty").value || 1));
+            editingItems.push({
+                shoeId: s.id,
+                shoeName: s.name,
+                image: getShoeImages(s)[0],
+                price: Number(s.price || 0),
+                size, qty, note: ""
+            });
+            document.getElementById("edAddShoeId").value = "";
+            document.getElementById("edAddQty").value = 1;
+            renderEditItemsList();
+            window.recalcEditTotal();
+        };
+
+        window.recalcEditTotal = () => {
+            const t = allTransactions.find(x => x.id === editingTxId);
+            if (!t) return;
+            const start = document.getElementById("edStartDate").value;
+            const end = document.getElementById("edEndDate").value;
+            const days = rentalDays(start, end);
+            const rawTotal = editingItems.reduce((sum, item) => {
+                const shoeRef = allShoes.find(s => s.id === item.shoeId);
+                const unitPrice = Number(item.price || (shoeRef ? shoeRef.price : 0));
+                return sum + (unitPrice * Number(item.qty || 1) * days);
+            }, 0);
+            const disc = Number(t.discountPct || 0);
+            const finalTotal = Math.round(rawTotal * (1 - disc / 100));
+            document.getElementById("edTotal").value = finalTotal;
+            document.getElementById("edInfoDays").textContent = `Durasi: ${days} hari${disc > 0 ? ` • Diskon member ${disc}%` : ''}`;
+        };
+
+        window.saveEditedBooking = async (e) => {
+            e.preventDefault();
+            if (!editingItems.length) { alert("Minimal harus ada 1 sepatu dalam pesanan!"); return; }
+            const t = allTransactions.find(x => x.id === editingTxId);
+            if (!t) return;
+
+            const startDate = document.getElementById("edStartDate").value;
+            const endDate = document.getElementById("edEndDate").value;
+            const days = rentalDays(startDate, endDate);
+            const total = Math.max(0, Number(document.getElementById("edTotal").value || 0));
+            const paid = Number(t.paid || 0);
+            const remaining = Math.max(0, total - paid);
+            const payStatus = paid >= total ? "Lunas" : "DP";
+            const totalQty = editingItems.reduce((a, b) => a + Number(b.qty || 1), 0);
+
+            await updateDoc(doc(db, "transactions", editingTxId), {
+                items: editingItems.map(x => ({ ...x })),
+                shoeId: editingItems[0].shoeId,
+                shoeName: editingItems.length === 1 ? editingItems[0].shoeName : `${editingItems[0].shoeName} (+${editingItems.length - 1} lainnya)`,
+                size: editingItems.length === 1 ? editingItems[0].size : `${totalQty} pcs`,
+                guarantee: document.getElementById("edGuarantee").value.trim(),
+                startDate, endDate, days, total, remaining, payStatus
+            });
+
+            if (t.orderStatus === "Disewa") {
+                for (const item of editingItems) {
+                    if (item.shoeId) await updateDoc(doc(db, "shoes", item.shoeId), { status: "Disewa" });
+                }
+            }
+
+            window.openBookingDetail(editingTxId, false);
+        };
+
+        window.closeBookingDetail = () => {
+            editingTxId = null;
+            document.getElementById("bookingDetailModal").classList.add("hidden");
+        };
 
         window.markPaid = async (id, total) => {
             const method = prompt("Pilih metode pelunasan:\nKetik: Tunai / QRIS / Transfer", "Tunai");
