@@ -350,7 +350,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="font-serif text-xl font-bold text-plum-900">Stok & Katalog Sepatu</h2>
-                        <p class="text-xs text-plum-600">Semua perubahan langsung sinkron ke website katalog customer.</p>
+                        <p class="text-xs text-plum-600">Semua perubahan langsung sinkron ke website katalog customer. Foto bisa di-slide bila lebih dari 1.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="exportStockCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
@@ -433,7 +433,7 @@
         </main>
     </div>
 
-    <!-- MODAL LIHAT DETAIL BOOKING (RAPI & TERSTRUKTUR) -->
+    <!-- MODAL LIHAT DETAIL BOOKING -->
     <div id="bookingDetailModal" class="fixed inset-0 z-50 hidden bg-plum-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-[#FBF9F6] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cream-200 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-cream-200">
@@ -447,7 +447,7 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH / EDIT SEPATU (SIZE + CM + QTY PER UKURAN) -->
+    <!-- MODAL TAMBAH / EDIT SEPATU (MULTI UPLOAD FOTO + SIZE & QTY PER UKURAN) -->
     <div id="shoeModal" class="fixed inset-0 z-50 hidden bg-plum-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-[#FBF9F6] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cream-200 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
@@ -508,10 +508,17 @@
                     <div id="sizeRowsContainer" class="space-y-2"></div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-plum-800 mb-1">Link URL Foto Sepatu</label>
-                    <input type="url" id="smImage" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200">
+                <!-- Upload Multi Foto Langsung (Maks 5 Foto) -->
+                <div class="p-3 rounded-2xl bg-cream-50 border border-cream-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-plum-800">Upload Foto Sepatu (Maks. 5 foto)</label>
+                        <span id="smPhotoCount" class="text-[10px] font-bold text-plum-600">0 / 5</span>
+                    </div>
+                    <input type="file" id="smImageFile" accept="image/*" multiple onchange="handleShoeImagesUpload(event)" class="w-full text-xs text-plum-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-700 file:text-cream-50 hover:file:bg-plum-800 cursor-pointer">
+                    <div id="smImagesPreview" class="grid grid-cols-5 gap-2 empty:hidden"></div>
+                    <p id="smImageInfo" class="text-[10px] text-plum-500">Bisa pilih beberapa foto sekaligus. Foto otomatis dikompres agar ringan & bisa di-slide.</p>
                 </div>
+
                 <div>
                     <label class="block text-xs font-semibold text-plum-800 mb-1">Deskripsi (Opsional)</label>
                     <textarea id="smDesc" rows="2" placeholder="Bahan, tinggi hak, atau catatan kondisi..." class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200"></textarea>
@@ -593,6 +600,8 @@
         let selectedShoe = null;
         let cart = [];
         let currentDiscountPct = 0;
+        let uploadedImages = [];
+        const slideIndexMap = {};
 
         const todayStr = new Date().toISOString().slice(0, 10);
         const tomorrowDate = new Date(); tomorrowDate.setDate(tomorrowDate.getDate() + 1);
@@ -610,6 +619,11 @@
             if (!ym || !ym.includes("-")) return ym;
             const [y, m] = ym.split("-");
             return `${monthNames[Number(m) - 1] || m} ${y}`;
+        };
+        const getShoeImages = (s) => {
+            if (Array.isArray(s.images) && s.images.length) return s.images;
+            if (s.image) return [s.image];
+            return ["https://placehold.co/300x300/EAE4EF/3E2F4C?text=GB"];
         };
         const rentalDays = (a, b) => {
             if (!a || !b) return 1;
@@ -691,6 +705,90 @@
             });
         }
 
+        // ==================== SLIDE FOTO DI CARD STOK ====================
+        window.slideShoeImg = (id, delta) => {
+            const s = allShoes.find(x => x.id === id);
+            if (!s) return;
+            const imgs = getShoeImages(s);
+            if (imgs.length <= 1) return;
+            const cur = slideIndexMap[id] || 0;
+            const next = (cur + delta + imgs.length) % imgs.length;
+            slideIndexMap[id] = next;
+            const imgEl = document.getElementById(`stock-img-${id}`);
+            const cntEl = document.getElementById(`stock-cnt-${id}`);
+            if (imgEl) imgEl.src = imgs[next];
+            if (cntEl) cntEl.textContent = `${next + 1}/${imgs.length}`;
+        };
+
+        // ==================== MULTI UPLOAD & KOMPRES FOTO ====================
+        function compressImageFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        const maxDim = 550;
+                        let { width, height } = img;
+                        if (width > height && width > maxDim) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else if (height > maxDim) {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL("image/jpeg", 0.68));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.renderUploadedImagesPreview = () => {
+            const wrap = document.getElementById("smImagesPreview");
+            const cnt = document.getElementById("smPhotoCount");
+            if (cnt) cnt.textContent = `${uploadedImages.length} / 5`;
+            if (!uploadedImages.length) { wrap.innerHTML = ""; return; }
+            wrap.innerHTML = uploadedImages.map((src, idx) => `
+                <div class="relative aspect-square rounded-lg overflow-hidden border border-cream-300 bg-cream-100">
+                    <img src="${src}" class="w-full h-full object-cover">
+                    ${idx === 0 ? `<span class="absolute bottom-0 inset-x-0 bg-plum-900/75 text-cream-50 text-[8px] text-center py-0.5 font-semibold">Utama</span>` : ''}
+                    <button type="button" onclick="removeUploadedImage(${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] leading-none flex items-center justify-center font-bold">×</button>
+                </div>
+            `).join("");
+        };
+
+        window.removeUploadedImage = (idx) => {
+            uploadedImages.splice(idx, 1);
+            window.renderUploadedImagesPreview();
+        };
+
+        window.handleShoeImagesUpload = async (event) => {
+            const files = [...(event.target.files || [])];
+            if (!files.length) return;
+            const info = document.getElementById("smImageInfo");
+            const remaining = 5 - uploadedImages.length;
+            if (remaining <= 0) {
+                info.textContent = "⚠️ Maksimal 5 foto per sepatu. Hapus salah satu foto dulu.";
+                event.target.value = "";
+                return;
+            }
+            const toProcess = files.slice(0, remaining);
+            info.textContent = `Memproses & mengompres ${toProcess.length} foto...`;
+            for (const f of toProcess) {
+                const dataUrl = await compressImageFile(f);
+                uploadedImages.push(dataUrl);
+            }
+            event.target.value = "";
+            window.renderUploadedImagesPreview();
+            info.textContent = `✅ ${uploadedImages.length} foto siap disimpan! Foto pertama jadi cover utama.`;
+        };
+
         // ==================== KATALOG & KERANJANG MULTI-ITEM ====================
         window.renderPosCatalog = () => {
             const q = (document.getElementById("posShoeSearch").value || "").toLowerCase();
@@ -699,7 +797,7 @@
             if (!filtered.length) { grid.innerHTML = `<p class="col-span-full text-center text-xs text-plum-500 py-4">Sepatu tidak ditemukan.</p>`; return; }
             grid.innerHTML = filtered.map(s => {
                 const isSelected = selectedShoe && selectedShoe.id === s.id;
-                const img = s.image || "https://placehold.co/300x300/EAE4EF/3E2F4C?text=GB";
+                const img = getShoeImages(s)[0];
                 const status = s.status || "Tersedia";
                 const badgeColor = status === "Tersedia" ? "bg-emerald-100 text-emerald-800" : status === "Disewa" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-700";
                 return `
@@ -718,7 +816,7 @@
         window.selectPosShoe = (id) => {
             selectedShoe = allShoes.find(s => s.id === id) || null;
             if (!selectedShoe) return;
-            document.getElementById("posSelImg").src = selectedShoe.image || "https://placehold.co/100x100/EAE4EF/3E2F4C?text=GB";
+            document.getElementById("posSelImg").src = getShoeImages(selectedShoe)[0];
             document.getElementById("posSelName").textContent = selectedShoe.name;
             document.getElementById("posSelPrice").textContent = `${rp(selectedShoe.price)} / hari • Status: ${selectedShoe.status || 'Tersedia'} • Total Stok: ${getShoeTotalQty(selectedShoe)} pcs`;
             const sizeOpts = Array.isArray(selectedShoe.sizes) && selectedShoe.sizes.length
@@ -745,7 +843,7 @@
             cart.push({
                 shoeId: selectedShoe.id,
                 shoeName: selectedShoe.name,
-                image: selectedShoe.image || "https://placehold.co/150x150/EAE4EF/3E2F4C?text=GB",
+                image: getShoeImages(selectedShoe)[0],
                 price: Number(selectedShoe.price || 0),
                 size, qty, note
             });
@@ -893,7 +991,7 @@
             finally { btn.disabled = false; btn.textContent = "Simpan Transaksi"; }
         };
 
-        // ==================== DETAIL BOOKING POP-UP (RAPI + TGL INPUT) ====================
+        // ==================== DETAIL BOOKING POP-UP ====================
         window.openBookingDetail = (id) => {
             const t = allTransactions.find(x => x.id === id);
             if (!t) return;
@@ -938,7 +1036,7 @@
                     <div class="space-y-2">
                         ${items.map(item => {
                             const shoeRef = allShoes.find(s => s.id === item.shoeId);
-                            const img = item.image || (shoeRef && shoeRef.image) || "https://placehold.co/150x150/EAE4EF/3E2F4C?text=GB";
+                            const img = item.image || (shoeRef ? getShoeImages(shoeRef)[0] : "https://placehold.co/150x150/EAE4EF/3E2F4C?text=GB");
                             return `
                             <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-cream-200">
                                 <img src="${img}" class="w-14 h-14 rounded-lg object-cover border border-cream-200 shrink-0">
@@ -1041,7 +1139,7 @@
             window.switchTab("members");
         };
 
-        // ==================== STOK & KATALOG (FULL CRUD + SIZE & QTY) ====================
+        // ==================== STOK & KATALOG (FULL CRUD + MULTI FOTO) ====================
         window.addSizeRow = (size = "", cm = "", qty = 1) => {
             const wrap = document.getElementById("sizeRowsContainer");
             const row = document.createElement("div");
@@ -1060,6 +1158,8 @@
             const expWrap = document.getElementById("expenseCheckWrap");
             const sizeWrap = document.getElementById("sizeRowsContainer");
             sizeWrap.innerHTML = "";
+            document.getElementById("smImageFile").value = "";
+
             if (id) {
                 const s = allShoes.find(x => x.id === id);
                 document.getElementById("shoeModalTitle").textContent = "Edit Sepatu Katalog";
@@ -1068,13 +1168,16 @@
                 document.getElementById("smGender").value = s.gender || "Cewe";
                 document.getElementById("smPrice").value = s.price || 0;
                 document.getElementById("smStatus").value = s.status || "Tersedia";
-                document.getElementById("smImage").value = s.image || "";
                 document.getElementById("smDesc").value = s.description || "";
+                uploadedImages = Array.isArray(s.images) && s.images.length
+                    ? [...s.images]
+                    : (s.image && !s.image.includes("placehold.co") ? [s.image] : []);
                 if (Array.isArray(s.sizes) && s.sizes.length) {
                     s.sizes.forEach(z => window.addSizeRow(z.size || "", z.cm || "", z.qty !== undefined ? z.qty : 1));
                 } else {
                     window.addSizeRow("38", "", 1);
                 }
+                document.getElementById("smImageInfo").textContent = "Tambah foto baru atau klik × pada foto untuk menghapus.";
                 expWrap.classList.add("hidden");
             } else {
                 document.getElementById("shoeModalTitle").textContent = "Tambah Sepatu Baru";
@@ -1083,13 +1186,15 @@
                 document.getElementById("smGender").value = "Cewe";
                 document.getElementById("smPrice").value = "";
                 document.getElementById("smStatus").value = "Tersedia";
-                document.getElementById("smImage").value = "";
                 document.getElementById("smDesc").value = "";
+                uploadedImages = [];
                 window.addSizeRow("38", "", 1);
+                document.getElementById("smImageInfo").textContent = "Bisa pilih beberapa foto sekaligus. Foto otomatis dikompres agar ringan & bisa di-slide.";
                 document.getElementById("recordAsExpense").checked = false;
                 document.getElementById("buyPriceWrap").classList.add("hidden");
                 expWrap.classList.remove("hidden");
             }
+            window.renderUploadedImagesPreview();
             document.getElementById("shoeModal").classList.remove("hidden");
             lucide.createIcons();
         };
@@ -1107,6 +1212,8 @@
             })).filter(z => z.size);
             if (!sizesArr.length) { alert("Minimal isi 1 ukuran & qty!"); btn.disabled = false; btn.textContent = "Simpan Data Sepatu"; return; }
             const totalQty = sizesArr.reduce((a, b) => a + b.qty, 0);
+            const fallbackImg = "https://placehold.co/600x600/EAE4EF/3E2F4C?text=Gallery+Bunda";
+            const finalImages = uploadedImages.length ? [...uploadedImages] : [fallbackImg];
 
             const payload = {
                 name: document.getElementById("smName").value.trim(),
@@ -1116,7 +1223,8 @@
                 status: document.getElementById("smStatus").value,
                 sizes: sizesArr,
                 totalQty,
-                image: document.getElementById("smImage").value.trim() || "https://placehold.co/600x600/EAE4EF/3E2F4C?text=Gallery+Bunda",
+                image: finalImages[0],
+                images: finalImages,
                 description: document.getElementById("smDesc").value.trim(),
                 updatedAt: serverTimestamp()
             };
@@ -1333,12 +1441,19 @@
                     ? s.sizes.map(z => `${z.size}(${z.qty !== undefined ? z.qty : 1})`).join(", ")
                     : "-";
                 const totalQty = getShoeTotalQty(s);
+                const imgs = getShoeImages(s);
+                const idx = Math.min(slideIndexMap[s.id] || 0, imgs.length - 1);
                 return `
                 <div class="bg-[#FBF9F6] rounded-xl overflow-hidden border border-cream-200 shadow-sm flex flex-col">
-                    <div class="relative aspect-square bg-cream-100">
-                        <img src="${s.image || 'https://placehold.co/300x300/EAE4EF/3E2F4C?text=GB'}" alt="${s.name}" class="w-full h-full object-cover">
+                    <div class="relative aspect-square bg-cream-100 group">
+                        <img id="stock-img-${s.id}" src="${imgs[idx]}" alt="${s.name}" class="w-full h-full object-cover">
                         <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-plum-900/80 text-cream-50">${s.category || '-'}</span>
                         <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-700/90 text-white">Total: ${totalQty}</span>
+                        ${imgs.length > 1 ? `
+                            <button type="button" onclick="slideShoeImg('${s.id}', -1)" class="absolute left-1 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-plum-900/70 text-white text-xs flex items-center justify-center hover:bg-plum-900">‹</button>
+                            <button type="button" onclick="slideShoeImg('${s.id}', 1)" class="absolute right-1 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-plum-900/70 text-white text-xs flex items-center justify-center hover:bg-plum-900">›</button>
+                            <span id="stock-cnt-${s.id}" class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[8px] font-bold bg-black/60 text-white">${idx + 1}/${imgs.length}</span>
+                        ` : ''}
                     </div>
                     <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
                         <div>
