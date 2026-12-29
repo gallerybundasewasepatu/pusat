@@ -46,7 +46,7 @@
             </nav>
 
             <div class="flex items-center gap-2">
-                <a id="navWaBtn" href="https://wa.me/6281234567890" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                <a id="navWaBtn" href="https://wa.me/6287753979707" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Chat Admin
                 </a>
                 <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-plum-800 hover:bg-plum-700">
@@ -68,7 +68,7 @@
 
     <main class="flex-1">
 
-        <!-- ==================== HALAMAN 1: BERANDA (PREVIEW + MAIN PHOTO) ==================== -->
+        <!-- ==================== HALAMAN 1: BERANDA ==================== -->
         <section id="page-home" class="page-view space-y-12 pb-14">
             <!-- Hero 2 Kolom dengan Main Photo -->
             <div class="bg-gradient-to-br from-cream-100 via-cream-50 to-plum-100 border-b border-cream-200">
@@ -137,7 +137,7 @@
                         </p>
                     </div>
                     <button onclick="navigate('loyalty')" class="self-start inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream-50 text-plum-900 text-xs font-semibold">
-                        Buka Loyalty &amp; Member <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        Daftar / Cek Stempel <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
 
@@ -149,16 +149,16 @@
                         </div>
                         <h3 class="font-serif text-xl font-bold text-plum-900">Cara Sewa &amp; S&amp;K (PDF)</h3>
                         <p class="text-xs sm:text-sm text-plum-600 leading-relaxed">
-                            Baca alur pemesanan serta syarat &amp; ketentuan sewa lengkap dalam dokumen PDF resmi kami.
+                            Baca alur pemesanan serta syarat &amp; ketentuan sewa langsung di pop-up PDF resmi kami.
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button onclick="navigate('guide')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold">
                             Detail Cara Sewa
                         </button>
-                        <a id="homeSkBtn" href="https://drive.google.com/file/d/1aSz_Q0d_dcb5e35oeiLIBmc72JjrA6xI/view?usp=drivesdk" target="_blank" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
-                            <i data-lucide="file-down" class="w-3.5 h-3.5"></i> PDF S&amp;K
-                        </a>
+                        <button type="button" onclick="openSkPdfModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Baca PDF S&amp;K
+                        </button>
                     </div>
                 </div>
 
@@ -217,15 +217,53 @@
             </div>
         </section>
 
-        <!-- ==================== HALAMAN 3: LOYALTY & MEMBER ==================== -->
+        <!-- ==================== HALAMAN 3: LOYALTY & MEMBER (DAFTAR & CEK STEMPEL LANGSUNG) ==================== -->
         <section id="page-loyalty" class="page-view hidden max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8">
             <div class="text-center space-y-2">
                 <p class="text-[11px] font-bold uppercase tracking-widest text-plum-500">Program Loyalitas</p>
                 <h2 class="font-serif text-3xl font-bold text-plum-900">Loyalty &amp; Member Card</h2>
-                <p class="text-sm text-plum-600">Semakin sering sewa di Gallery Bunda, semakin besar potongan harga yang kamu dapatkan!</p>
+                <p class="text-sm text-plum-600">Daftar member langsung atau cek jumlah stempelmu hanya dengan nomor WhatsApp!</p>
             </div>
 
-            <!-- Member Card Visual -->
+            <!-- Form Cek Stempel & Daftar Member -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- CEK STEMPEL -->
+                <div class="bg-[#FBF9F6] rounded-3xl p-6 border border-cream-200 shadow-sm space-y-4">
+                    <div class="space-y-1">
+                        <h3 class="font-serif text-xl font-bold text-plum-900 flex items-center gap-2">
+                            <i data-lucide="search" class="w-5 h-5 text-plum-700"></i> Cek Stempel Member
+                        </h3>
+                        <p class="text-xs text-plum-600">Masukkan nomor WhatsApp yang terdaftar untuk melihat jumlah stempelmu.</p>
+                    </div>
+                    <form onsubmit="checkMember(event)" class="space-y-3">
+                        <input type="tel" id="checkPhone" required placeholder="Contoh: 081234567890" class="w-full px-4 py-2.5 rounded-xl bg-white border border-cream-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-300">
+                        <button type="submit" id="checkBtn" class="w-full py-2.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-sm font-semibold transition-colors">
+                            Cek Jumlah Stempel
+                        </button>
+                    </form>
+                    <div id="checkResult" class="hidden pt-2"></div>
+                </div>
+
+                <!-- DAFTAR MEMBER BARU -->
+                <div class="bg-[#FBF9F6] rounded-3xl p-6 border border-cream-200 shadow-sm space-y-4">
+                    <div class="space-y-1">
+                        <h3 class="font-serif text-xl font-bold text-plum-900 flex items-center gap-2">
+                            <i data-lucide="user-plus" class="w-5 h-5 text-emerald-700"></i> Daftar Member Baru
+                        </h3>
+                        <p class="text-xs text-plum-600">Gratis! Cukup masukkan nama dan nomor WhatsApp aktif kamu.</p>
+                    </div>
+                    <form onsubmit="registerMember(event)" class="space-y-3">
+                        <input type="text" id="regName" required placeholder="Nama Lengkap" class="w-full px-4 py-2.5 rounded-xl bg-white border border-cream-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                        <input type="tel" id="regPhone" required placeholder="No. WhatsApp (cth: 081234567890)" class="w-full px-4 py-2.5 rounded-xl bg-white border border-cream-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                        <button type="submit" id="regBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors">
+                            Daftar Sekarang
+                        </button>
+                    </form>
+                    <div id="regResult" class="hidden pt-1 text-xs font-semibold"></div>
+                </div>
+            </div>
+
+            <!-- Member Card Visual (Default Info) -->
             <div class="bg-gradient-to-br from-plum-900 via-plum-800 to-plum-700 text-cream-50 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-plum-600 pb-4">
                     <div>
@@ -234,7 +272,7 @@
                     </div>
                     <i data-lucide="award" class="w-9 h-9 text-amber-300"></i>
                 </div>
-                <p class="text-xs sm:text-sm text-plum-100">Setiap kali menyewa, kamu mendapatkan <strong>1 stempel</strong> yang dicatat otomatis oleh admin pada nomor WhatsApp kamu. Kumpulkan stempelnya untuk menikmati diskon spesial:</p>
+                <p class="text-xs sm:text-sm text-plum-100">Setiap kali menyewa, kamu mendapatkan <strong>1 stempel</strong> yang dicatat otomatis oleh admin. Kumpulkan stempelnya untuk menikmati diskon spesial:</p>
                 <div class="grid grid-cols-5 sm:grid-cols-10 gap-2 text-center">
                     <div class="aspect-square rounded-xl bg-plum-800/70 border border-plum-500 flex items-center justify-center text-xs font-bold">1</div>
                     <div class="aspect-square rounded-xl bg-plum-800/70 border border-plum-500 flex items-center justify-center text-xs font-bold">2</div>
@@ -246,28 +284,6 @@
                     <div class="aspect-square rounded-xl bg-plum-800/70 border border-plum-500 flex items-center justify-center text-xs font-bold">8</div>
                     <div class="aspect-square rounded-xl bg-plum-800/70 border border-plum-500 flex items-center justify-center text-xs font-bold">9</div>
                     <div class="aspect-square rounded-xl bg-emerald-400 text-plum-900 border border-emerald-300 flex flex-col items-center justify-center leading-tight p-1"><span class="text-xs font-extrabold">10</span><span class="text-[9px] font-bold">50%</span></div>
-                </div>
-            </div>
-
-            <!-- Rincian Benefit & Cara Gabung -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="bg-[#FBF9F6] rounded-2xl p-6 border border-cream-200 space-y-2.5">
-                    <h3 class="font-bold text-lg text-plum-900 flex items-center gap-2"><i data-lucide="gift" class="w-5 h-5 text-amber-600"></i> Keuntungan Member</h3>
-                    <ul class="text-sm text-plum-700 space-y-1.5 list-disc list-inside">
-                        <li>Sewa ke-4 langsung dapat <strong>Diskon 5%</strong>.</li>
-                        <li>Sewa ke-7 langsung dapat <strong>Diskon 10%</strong>.</li>
-                        <li>Sewa ke-10 langsung dapat <strong>Diskon 50%</strong>.</li>
-                        <li>Prioritas info promo &amp; koleksi terbaru lewat WhatsApp.</li>
-                    </ul>
-                </div>
-                <div class="bg-[#FBF9F6] rounded-2xl p-6 border border-cream-200 flex flex-col justify-between gap-4">
-                    <div class="space-y-2">
-                        <h3 class="font-bold text-lg text-plum-900 flex items-center gap-2"><i data-lucide="user-check" class="w-5 h-5 text-emerald-600"></i> Cara Cek / Daftar Member</h3>
-                        <p class="text-sm text-plum-600">Cukup sebutkan nama dan nomor WhatsApp saat menyewa. Mau cek jumlah stempelmu sekarang? Langsung chat admin kami.</p>
-                    </div>
-                    <a id="loyaltyWaBtn" href="https://wa.me/6281234567890" target="_blank" class="self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
-                        <i data-lucide="message-circle" class="w-4 h-4"></i> Cek Stempel / Daftar via WA
-                    </a>
                 </div>
             </div>
         </section>
@@ -303,17 +319,17 @@
                 </div>
             </div>
 
-            <!-- Kartu Syarat & Ketentuan PDF Google Drive -->
+            <!-- Kartu Syarat & Ketentuan Pop-up PDF -->
             <div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1">
                     <h3 class="font-serif text-lg font-bold text-rose-900 flex items-center gap-2">
                         <i data-lucide="file-text" class="w-5 h-5"></i> Syarat &amp; Ketentuan Sewa (PDF)
                     </h3>
-                    <p class="text-xs sm:text-sm text-rose-800">Baca aturan lengkap mengenai keterlambatan, kerusakan, pembatalan, dan ketentuan jaminan melalui dokumen resmi Google Drive.</p>
+                    <p class="text-xs sm:text-sm text-rose-800">Baca aturan lengkap mengenai keterlambatan, kerusakan, pembatalan, dan ketentuan jaminan langsung di pop-up PDF.</p>
                 </div>
-                <a id="guideSkBtn" href="https://drive.google.com/file/d/1aSz_Q0d_dcb5e35oeiLIBmc72JjrA6xI/view?usp=drivesdk" target="_blank" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-rose-700 hover:bg-rose-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                    <i data-lucide="external-link" class="w-4 h-4"></i> Buka PDF S&amp;K (GDrive)
-                </a>
+                <button type="button" onclick="openSkPdfModal()" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-rose-700 hover:bg-rose-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                    <i data-lucide="eye" class="w-4 h-4"></i> Baca PDF S&amp;K
+                </button>
             </div>
         </section>
 
@@ -370,9 +386,10 @@
                     <div class="space-y-1">
                         <h3 class="font-bold text-lg text-plum-900">WhatsApp &amp; Instagram</h3>
                         <p class="text-sm text-plum-600">Tanya ketersediaan tanggal, konsultasi size, dan cek update koleksi terbaru.</p>
+                        <p class="text-xs font-semibold text-plum-800">WA Admin: 0877-5397-9707</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
-                        <a id="contactWaBtn" href="https://wa.me/6281234567890" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                        <a id="contactWaBtn" href="https://wa.me/6287753979707" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
                             <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Chat WhatsApp
                         </a>
                         <a href="https://instagram.com/gallery_bunda81" target="_blank" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-fuchsia-600 to-amber-500 hover:opacity-90 text-white text-xs font-semibold">
@@ -433,6 +450,27 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL POP-UP PDF SYARAT & KETENTUAN ==================== -->
+    <div id="skPdfModal" class="fixed inset-0 z-50 hidden bg-plum-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-[#FBF9F6] rounded-3xl max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-cream-200">
+            <div class="px-5 py-3.5 bg-plum-900 text-cream-50 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4 text-amber-300"></i>
+                    <h3 class="font-serif font-bold text-sm sm:text-base">Syarat &amp; Ketentuan Sewa — Gallery Bunda</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="https://drive.google.com/file/d/1aSz_Q0d_dcb5e35oeiLIBmc72JjrA6xI/view?usp=drivesdk" target="_blank" class="hidden sm:inline-flex items-center gap-1 px-3 py-1 rounded-full bg-cream-50 text-plum-900 text-[11px] font-semibold hover:bg-cream-200">
+                        <i data-lucide="external-link" class="w-3 h-3"></i> Tab Baru
+                    </a>
+                    <button onclick="closeSkPdfModal()" class="p-1 rounded-full hover:bg-plum-700">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            <iframe id="skPdfFrame" src="" class="w-full flex-1 bg-white" allow="autoplay"></iframe>
+        </div>
+    </div>
+
     <!-- ==================== FOOTER LENGKAP ==================== -->
     <footer class="bg-plum-900 text-cream-50 mt-auto border-t border-plum-800">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8 text-xs">
@@ -446,8 +484,8 @@
             <div class="space-y-2.5">
                 <p class="font-bold uppercase tracking-wider text-plum-200">Kontak &amp; Sosial Media</p>
                 <div class="flex flex-col items-start gap-2">
-                    <a id="footerWaBtn" href="https://wa.me/6281234567890" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
-                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp Admin
+                    <a id="footerWaBtn" href="https://wa.me/6287753979707" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA: 0877-5397-9707
                     </a>
                     <a href="https://instagram.com/gallery_bunda81" target="_blank" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-fuchsia-600 to-amber-500 hover:opacity-90 text-white font-semibold">
                         <i data-lucide="instagram" class="w-3.5 h-3.5"></i> @gallery_bunda81
@@ -472,7 +510,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAlwh0JE-8c9o2WNbAIAsrI-v3EcKUdLxc",
@@ -487,15 +525,15 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // KONFIGURASI LINK RESMI
-        const WA_NUMBER = "6281234567890";
+        // KONFIGURASI RESMI
+        const WA_NUMBER = "6287753979707";
         const GMAPS_URL = "https://maps.app.goo.gl/gPkaDTVQDKvYMCq47";
-        const SK_PDF_URL = "https://drive.google.com/file/d/1aSz_Q0d_dcb5e35oeiLIBmc72JjrA6xI/view?usp=drivesdk";
+        const SK_PDF_PREVIEW_URL = "https://drive.google.com/file/d/1aSz_Q0d_dcb5e35oeiLIBmc72JjrA6xI/preview";
 
         document.querySelectorAll("#navWaBtn, #contactWaBtn, #footerWaBtn").forEach(el => el.href = `https://wa.me/${WA_NUMBER}`);
-        document.getElementById("loyaltyWaBtn").href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Halo Admin Gallery Bunda, saya mau cek jumlah stempel member / daftar member.")}`;
         document.querySelectorAll("#contactMapsBtn, #footerMapsBtn").forEach(el => el.href = GMAPS_URL);
-        document.querySelectorAll("#homeSkBtn, #guideSkBtn").forEach(el => el.href = SK_PDF_URL);
+
+        const normPhone = (p) => String(p || "").replace(/[^0-9]/g, "").replace(/^62/, "0");
 
         let allShoes = [];
         let catFilter = "Semua";
@@ -553,6 +591,114 @@
             if (sortedVars.includes(prevVar) || prevVar === "Semua") varSel.value = prevVar;
             if (sortedSizes.includes(prevSize) || prevSize === "Semua") sizeSel.value = prevSize;
         }
+
+        // ==================== POP-UP PDF S&K ====================
+        window.openSkPdfModal = () => {
+            const frame = document.getElementById("skPdfFrame");
+            if (!frame.src || frame.src === window.location.href) {
+                frame.src = SK_PDF_PREVIEW_URL;
+            }
+            document.getElementById("skPdfModal").classList.remove("hidden");
+            lucide.createIcons();
+        };
+
+        window.closeSkPdfModal = () => {
+            document.getElementById("skPdfModal").classList.add("hidden");
+        };
+
+        // ==================== DAFTAR & CEK MEMBER LANGSUNG ====================
+        window.registerMember = async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("regName").value.trim();
+            const phone = normPhone(document.getElementById("regPhone").value);
+            const resEl = document.getElementById("regResult");
+            const btn = document.getElementById("regBtn");
+
+            if (!name || phone.length < 9) {
+                resEl.className = "pt-1 text-xs font-semibold text-rose-700";
+                resEl.textContent = "Masukkan nama dan nomor WhatsApp yang valid.";
+                resEl.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Mendaftarkan...";
+            try {
+                const ref = doc(db, "members", phone);
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    resEl.className = "pt-1 text-xs font-semibold text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200";
+                    resEl.textContent = `Nomor ${phone} sudah terdaftar atas nama ${data.name} dengan ${data.stamps || 0} stempel.`;
+                } else {
+                    await setDoc(ref, {
+                        name,
+                        phone,
+                        stamps: 0,
+                        createdAt: new Date().toISOString()
+                    });
+                    resEl.className = "pt-1 text-xs font-semibold text-emerald-800 bg-emerald-50 p-3 rounded-xl border border-emerald-200";
+                    resEl.textContent = `Pendaftaran berhasil! Halo ${name}, nomor ${phone} sudah aktif sebagai member dengan 0 stempel.`;
+                    document.getElementById("regName").value = "";
+                    document.getElementById("regPhone").value = "";
+                }
+            } catch (err) {
+                resEl.className = "pt-1 text-xs font-semibold text-rose-700";
+                resEl.textContent = "Gagal mendaftar. Coba lagi beberapa saat.";
+            }
+            resEl.classList.remove("hidden");
+            btn.disabled = false;
+            btn.textContent = "Daftar Sekarang";
+        };
+
+        window.checkMember = async (e) => {
+            e.preventDefault();
+            const phone = normPhone(document.getElementById("checkPhone").value);
+            const resEl = document.getElementById("checkResult");
+            const btn = document.getElementById("checkBtn");
+
+            if (phone.length < 9) {
+                resEl.className = "pt-2 text-xs font-semibold text-rose-700";
+                resEl.textContent = "Masukkan nomor WhatsApp yang valid.";
+                resEl.classList.remove("hidden");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Mencari...";
+            try {
+                const snap = await getDoc(doc(db, "members", phone));
+                if (!snap.exists()) {
+                    resEl.className = "pt-2 text-xs font-semibold text-amber-800 bg-amber-50 p-3 rounded-xl border border-amber-200";
+                    resEl.textContent = `Nomor ${phone} belum terdaftar sebagai member. Silakan daftar di formulir sebelah!`;
+                } else {
+                    const data = snap.data();
+                    const stamps = Number(data.stamps || 0);
+                    const dots = Array.from({ length: 10 }, (_, i) => {
+                        const num = i + 1;
+                        const active = num <= (stamps % 10 === 0 && stamps > 0 ? 10 : stamps % 10);
+                        return `<div class="h-7 rounded-lg flex items-center justify-center text-[10px] font-bold ${active ? 'bg-amber-400 text-plum-900' : 'bg-plum-100 text-plum-400'}">${num}</div>`;
+                    }).join("");
+                    resEl.className = "pt-2 space-y-2.5 bg-plum-50 p-4 rounded-2xl border border-plum-200";
+                    resEl.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-plum-900">${data.name}</p>
+                                <p class="text-[11px] text-plum-600">${data.phone}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-plum-800 text-cream-50 text-xs font-bold">${stamps} Stempel</span>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5">${dots}</div>
+                    `;
+                }
+            } catch (err) {
+                resEl.className = "pt-2 text-xs font-semibold text-rose-700";
+                resEl.textContent = "Gagal mengecek data member. Coba lagi nanti.";
+            }
+            resEl.classList.remove("hidden");
+            btn.disabled = false;
+            btn.textContent = "Cek Jumlah Stempel";
+        };
 
         // ==================== NAVIGASI PINDAH HALAMAN ====================
         window.navigate = (page) => {
