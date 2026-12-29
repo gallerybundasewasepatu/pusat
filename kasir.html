@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kasir, Booking, Member, Stok & Keuangan - Gallery Bunda Sewa Sepatu</title>
+    <title>Kasir, Booking, Kalender, Member, Stok & Keuangan - Gallery Bunda Sewa Sepatu</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -60,7 +59,7 @@
     <!-- ==================== APLIKASI UTAMA (SETELAH LOGIN) ==================== -->
     <div id="mainApp" class="hidden min-h-screen flex flex-col">
         <!-- Sticky Header + Navigation Tabs + Global Search -->
-        <header class="sticky top-0 z-40 bg-plum-900 text-cream-50 shadow-md">
+        <header id="mainHeader" class="sticky top-0 z-40 bg-plum-900 text-cream-50 shadow-md">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <img src="logo.jpg" onerror="this.style.display='none'" alt="Logo" class="w-10 h-10 rounded-xl object-cover bg-cream-50 p-0.5 shrink-0">
@@ -89,13 +88,14 @@
                         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-cream-50 text-cream-50 whitespace-nowrap">Ringkasan</button>
                         <button onclick="switchTab('pos')" data-tab="pos" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">+ Kasir / Booking</button>
                         <button onclick="switchTab('bookings')" data-tab="bookings" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Jadwal & Booking</button>
+                        <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Kalender</button>
                         <button onclick="switchTab('customers')" data-tab="customers" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Data Customer</button>
                         <button onclick="switchTab('members')" data-tab="members" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Data Member</button>
                         <button onclick="switchTab('stock')" data-tab="stock" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Stok & Katalog</button>
                         <button onclick="switchTab('finance')" data-tab="finance" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Keuangan & Export</button>
                     </div>
                     <!-- Sticky Global Search Bar -->
-                    <div class="relative w-full md:w-64 shrink-0 pb-1.5 md:pb-0">
+                    <div class="relative w-full md:w-60 shrink-0 pb-1.5 md:pb-0">
                         <i data-lucide="search" class="w-3.5 h-3.5 text-plum-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                         <input type="text" id="globalSearchInput" oninput="handleGlobalSearch()" placeholder="Cari di tab aktif..." class="w-full pl-8 pr-7 py-1.5 rounded-full bg-plum-900/90 border border-plum-600 text-xs text-cream-50 placeholder-plum-300 focus:outline-none focus:ring-2 focus:ring-cream-200">
                         <button type="button" id="clearGlobalSearchBtn" onclick="clearGlobalSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-plum-300 hover:text-white">
@@ -207,8 +207,8 @@
             <!-- TAB 2: KASIR / BOOKING BARU (KERANJANG MULTI-ITEM) -->
             <section id="tab-pos" class="hidden">
                 <div class="bg-[#FBF9F6] rounded-2xl p-5 sm:p-6 border border-cream-200 shadow-sm max-w-5xl mx-auto">
-                    <h2 class="font-serif text-xl font-bold text-plum-900 mb-1">Input Transaksi Kasir / Booking (Bisa Banyak Sepatu)</h2>
-                    <p class="text-xs text-plum-600 mb-5">Cari sepatu lewat <strong>pencarian di navbar atas</strong>. Pilih customer/member dari dropdown agar tidak perlu ketik ulang. Diskon member otomatis: Stempel 4 (5%), 7 (10%), 10 (50%).</p>
+                    <h2 class="font-serif text-xl font-bold text-plum-900 mb-1">Input Transaksi Kasir / Booking (Bisa Banyak Item)</h2>
+                    <p class="text-xs text-plum-600 mb-5">Cari sepatu/aksesoris lewat <strong>pencarian di navbar atas</strong>. Pilih customer/member dari dropdown agar tidak perlu ketik ulang. Diskon member otomatis: Stempel 4 (5%), 7 (10%), 10 (50%).</p>
 
                     <form id="posForm" onsubmit="saveTransaction(event)" class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -254,7 +254,7 @@
 
                         <div class="pt-4 border-t border-cream-200 space-y-3">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label class="text-xs font-semibold text-plum-800">1. Pilih Sepatu dari Katalog <span class="font-normal text-plum-500">(gunakan pencarian di navbar atas)</span></label>
+                                <label class="text-xs font-semibold text-plum-800">1. Pilih Sepatu / Aksesoris dari Katalog <span class="font-normal text-plum-500">(gunakan pencarian di navbar atas)</span></label>
                             </div>
                             <div id="posCatalogGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-56 overflow-y-auto p-1"></div>
 
@@ -294,7 +294,7 @@
                                 <button type="button" onclick="clearCart()" class="text-[11px] font-semibold text-rose-700 hover:underline">Kosongkan Keranjang</button>
                             </div>
                             <div id="posCartList" class="space-y-2">
-                                <p class="text-xs text-plum-500 py-3 text-center bg-cream-50 rounded-xl border border-dashed border-cream-300">Keranjang masih kosong. Pilih sepatu di atas lalu klik "+ Tambah ke Keranjang".</p>
+                                <p class="text-xs text-plum-500 py-3 text-center bg-cream-50 rounded-xl border border-dashed border-cream-300">Keranjang masih kosong. Pilih item di atas lalu klik "+ Tambah ke Keranjang".</p>
                             </div>
                         </div>
 
@@ -356,18 +356,65 @@
                 <div id="bookingsList" class="space-y-3"></div>
             </section>
 
-            <!-- TAB 4: DATA CUSTOMER -->
+            <!-- TAB 4: KALENDER BOOKING -->
+            <section id="tab-calendar" class="hidden space-y-5">
+                <div class="bg-[#FBF9F6] rounded-2xl p-5 border border-cream-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif text-xl font-bold text-plum-900 flex items-center gap-2">
+                                <i data-lucide="calendar-days" class="w-5 h-5 text-plum-700"></i> Kalender Jadwal & Booking
+                            </h2>
+                            <p class="text-xs text-plum-600">Klik tanggal untuk melihat siapa saja yang booking/sewa di tanggal tersebut.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeCalendarMonth(-1)" class="p-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-plum-900" title="Bulan Sebelumnya">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <span id="calMonthTitle" class="font-serif font-bold text-base sm:text-lg text-plum-900 min-w-[150px] text-center">Bulan</span>
+                            <button onclick="changeCalendarMonth(1)" class="p-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-plum-900" title="Bulan Berikutnya">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="goToCalendarToday()" class="px-3 py-1.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold">Hari Ini</button>
+                        </div>
+                    </div>
+
+                    <!-- Nama Hari -->
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-plum-600 uppercase">
+                        <div class="py-1">Sen</div>
+                        <div class="py-1">Sel</div>
+                        <div class="py-1">Rab</div>
+                        <div class="py-1">Kam</div>
+                        <div class="py-1">Jum</div>
+                        <div class="py-1 text-rose-700">Sab</div>
+                        <div class="py-1 text-rose-700">Min</div>
+                    </div>
+
+                    <!-- Grid Tanggal -->
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+                </div>
+
+                <!-- Detail Orderan di Tanggal Terpilih -->
+                <div class="bg-[#FBF9F6] rounded-2xl p-5 border border-cream-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 id="calSelectedDateTitle" class="font-serif text-lg font-bold text-plum-900">Orderan Tanggal Terpilih</h3>
+                        <span id="calSelectedDateCount" class="px-2.5 py-1 rounded-full bg-plum-100 text-plum-800 text-xs font-bold">0 order</span>
+                    </div>
+                    <div id="calSelectedDateOrders" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- TAB 5: DATA CUSTOMER -->
             <section id="tab-customers" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="font-serif text-xl font-bold text-plum-900">Data Customer (Pernah Booking)</h2>
-                        <p class="text-xs text-plum-600">Otomatis tersimpan dari transaksi kasir & bisa dipilih langsung di dropdown Kasir. Gunakan pencarian di navbar atas.</p>
+                        <p class="text-xs text-plum-600">Otomatis tersimpan dari transaksi kasir & bisa diedit bila nomor WA berubah. Gunakan pencarian di navbar atas.</p>
                     </div>
                 </div>
                 <div id="customersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </section>
 
-            <!-- TAB 5: DATA MEMBER -->
+            <!-- TAB 6: DATA MEMBER -->
             <section id="tab-members" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -379,62 +426,69 @@
                 <div id="membersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </section>
 
-            <!-- TAB 6: STOK & KATALOG -->
-            <section id="tab-stock" class="hidden space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="font-serif text-xl font-bold text-plum-900">Stok & Katalog Sepatu</h2>
-                        <p class="text-xs text-plum-600">Semua perubahan langsung sinkron ke website katalog customer. Foto bisa di-slide bila lebih dari 1.</p>
+            <!-- TAB 7: STOK & KATALOG (BAGIAN ATAS STICKY) -->
+            <section id="tab-stock" class="hidden">
+                <!-- Header + Filter Sticky agar tidak ikut tergulir -->
+                <div id="stockStickyHeader" class="sticky top-[104px] md:top-[108px] z-30 bg-cream-50/95 backdrop-blur-sm -mx-4 sm:-mx-6 px-4 sm:px-6 pt-1 pb-3.5 mb-4 border-b border-cream-200 space-y-3 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif text-xl font-bold text-plum-900">Stok & Katalog Sepatu</h2>
+                            <p class="text-xs text-plum-600">Semua perubahan langsung sinkron ke website katalog customer. Foto bisa di-slide bila lebih dari 1.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="exportStockCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Export Excel
+                            </button>
+                            <button onclick="printReport('stock')" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
+                                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Save PDF
+                            </button>
+                            <button onclick="openShoeModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold shadow-sm">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Produk
+                            </button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="exportStockCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">
-                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Export Excel
-                        </button>
-                        <button onclick="printReport('stock')" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">
-                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Save PDF
-                        </button>
-                        <button onclick="openShoeModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold shadow-sm">
-                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Sepatu
-                        </button>
-                    </div>
-                </div>
 
-                <!-- Baris Filter Kategori (Pill) + Dropdown Kondisi & Variasi -->
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
-                        <button onclick="setStockCatFilter('Semua')" data-sc="Semua" class="sc-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50">Semua</button>
-                        <button onclick="setStockCatFilter('Boots')" data-sc="Boots" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Boots</button>
-                        <button onclick="setStockCatFilter('Heels')" data-sc="Heels" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Heels</button>
-                        <button onclick="setStockCatFilter('Mary Jane')" data-sc="Mary Jane" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Mary Jane</button>
-                        <button onclick="setStockCatFilter('Pantofel')" data-sc="Pantofel" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Pantofel</button>
-                        <button onclick="setStockCatFilter('Sepatu Pria')" data-sc="Sepatu Pria" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Sepatu Pria</button>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <select id="stockStatusFilter" onchange="renderStock()" class="px-3 py-1.5 rounded-xl bg-[#FBF9F6] border border-cream-300 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
-                            <option value="Semua">Semua Kondisi</option>
-                            <option value="Tersedia">Tersedia</option>
-                            <option value="Disewa">Disewa</option>
-                            <option value="Harus Dibersihkan">Harus Dibersihkan</option>
-                            <option value="Sedang Dibersihkan">Sedang Dibersihkan</option>
-                            <option value="Rusak">Rusak</option>
-                            <option value="Hilang">Hilang</option>
-                        </select>
-                        <select id="stockVarFilter" onchange="renderStock()" class="px-3 py-1.5 rounded-xl bg-[#FBF9F6] border border-cream-300 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
-                            <option value="Semua">Semua Variasi</option>
-                            <option value="Cowo">Cowo</option>
-                            <option value="Cewe">Cewe</option>
-                            <option value="Unisex">Unisex</option>
-                            <option value="Boots Panjang">Boots Panjang</option>
-                            <option value="Boots Pendek">Boots Pendek</option>
-                            <option value="Close Toe">Close Toe</option>
-                        </select>
+                    <!-- Baris Filter Kategori (Pill) + Dropdown Kondisi, Variasi & Size -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                        <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                            <button onclick="setStockCatFilter('Semua')" data-sc="Semua" class="sc-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50">Semua</button>
+                            <button onclick="setStockCatFilter('Boots')" data-sc="Boots" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Boots</button>
+                            <button onclick="setStockCatFilter('Heels')" data-sc="Heels" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Heels</button>
+                            <button onclick="setStockCatFilter('Mary Jane')" data-sc="Mary Jane" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Mary Jane</button>
+                            <button onclick="setStockCatFilter('Pantofel')" data-sc="Pantofel" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Pantofel</button>
+                            <button onclick="setStockCatFilter('Sepatu Pria')" data-sc="Sepatu Pria" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Sepatu Pria</button>
+                            <button onclick="setStockCatFilter('Aksesoris')" data-sc="Aksesoris" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Aksesoris</button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="stockStatusFilter" onchange="renderStock()" class="px-3 py-1.5 rounded-xl bg-[#FBF9F6] border border-cream-300 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
+                                <option value="Semua">Semua Kondisi</option>
+                                <option value="Tersedia">Tersedia</option>
+                                <option value="Disewa">Disewa</option>
+                                <option value="Harus Dibersihkan">Harus Dibersihkan</option>
+                                <option value="Sedang Dibersihkan">Sedang Dibersihkan</option>
+                                <option value="Rusak">Rusak</option>
+                                <option value="Hilang">Hilang</option>
+                            </select>
+                            <select id="stockVarFilter" onchange="renderStock()" class="px-3 py-1.5 rounded-xl bg-[#FBF9F6] border border-cream-300 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
+                                <option value="Semua">Semua Variasi</option>
+                                <option value="Cowo">Cowo</option>
+                                <option value="Cewe">Cewe</option>
+                                <option value="Unisex">Unisex</option>
+                                <option value="Boots Panjang">Boots Panjang</option>
+                                <option value="Boots Pendek">Boots Pendek</option>
+                                <option value="Close Toe">Close Toe</option>
+                            </select>
+                            <select id="stockSizeFilter" onchange="renderStock()" class="px-3 py-1.5 rounded-xl bg-[#FBF9F6] border border-cream-300 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
+                                <option value="Semua">Semua Size</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
 
                 <div id="stockList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
             </section>
 
-            <!-- TAB 7: KEUANGAN & EXPORT -->
+            <!-- TAB 8: KEUANGAN & EXPORT -->
             <section id="tab-finance" class="hidden space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="font-serif text-xl font-bold text-plum-900">Keuangan, Pembukuan & Save Dokumen</h2>
@@ -486,17 +540,17 @@
         </main>
     </div>
 
-    <!-- MODAL NOTA DIGITAL (SIAP DOWNLOAD PNG & KIRIM WA) -->
+    <!-- MODAL NOTA DIGITAL (SAVE PDF & KIRIM WA) -->
     <div id="receiptModal" class="fixed inset-0 z-50 hidden bg-plum-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 my-auto">
             <div class="flex items-center justify-between">
-                <h3 class="font-serif text-lg font-bold text-plum-900">Nota Digital</h3>
+                <h3 class="font-serif text-lg font-bold text-plum-900">Nota Digital (PDF)</h3>
                 <button onclick="closeReceiptModal()" class="p-1.5 rounded-full hover:bg-plum-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div id="receiptCanvasArea" class="bg-[#F9F6F2] rounded-2xl p-5 border-2 border-dashed border-plum-200 text-plum-900 space-y-4"></div>
             <div class="grid grid-cols-2 gap-2">
-                <button onclick="downloadReceiptPng()" id="btnDownloadNota" class="py-2.5 px-3 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold flex items-center justify-center gap-1.5">
-                    <i data-lucide="download" class="w-4 h-4"></i> Download PNG
+                <button onclick="printReceiptPdf()" class="py-2.5 px-3 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Save PDF
                 </button>
                 <button onclick="shareReceiptWaText()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5">
                     <i data-lucide="message-circle" class="w-4 h-4"></i> Kirim Teks WA
@@ -519,18 +573,41 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH / EDIT SEPATU (MULTI VARIASI + MULTI UPLOAD FOTO) -->
+    <!-- MODAL EDIT CUSTOMER -->
+    <div id="customerModal" class="fixed inset-0 z-50 hidden bg-plum-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#FBF9F6] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-cream-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-lg font-bold text-plum-900">Edit Data Customer</h3>
+                <button onclick="closeCustomerModal()" class="p-1.5 rounded-full hover:bg-plum-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveCustomerEdit(event)" class="space-y-3.5 text-sm">
+                <input type="hidden" id="editCustOldPhone">
+                <div>
+                    <label class="block text-xs font-semibold text-plum-800 mb-1">Nama Customer *</label>
+                    <input type="text" id="cmName" required class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-plum-800 mb-1">Nomor WhatsApp *</label>
+                    <input type="tel" id="cmPhone" required placeholder="081234567890" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200">
+                    <p class="text-[10px] text-plum-500 mt-1">Jika nomor diubah, data lama akan otomatis dipindahkan ke nomor baru.</p>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold">Simpan Perubahan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT SEPATU & AKSESORIS -->
     <div id="shoeModal" class="fixed inset-0 z-50 hidden bg-plum-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-[#FBF9F6] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cream-200 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
-                <h3 id="shoeModalTitle" class="font-serif text-lg font-bold text-plum-900">Tambah Sepatu Baru</h3>
+                <h3 id="shoeModalTitle" class="font-serif text-lg font-bold text-plum-900">Tambah Produk Baru</h3>
                 <button onclick="closeShoeModal()" class="p-1.5 rounded-full hover:bg-plum-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form onsubmit="saveShoeForm(event)" class="space-y-3.5 text-sm">
                 <input type="hidden" id="editShoeId">
                 <div>
-                    <label class="block text-xs font-semibold text-plum-800 mb-1">Nama Sepatu *</label>
-                    <input type="text" id="smName" required placeholder="Contoh: Mary Jane Cream Ribbon" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200">
+                    <label class="block text-xs font-semibold text-plum-800 mb-1">Nama Sepatu / Aksesoris *</label>
+                    <input type="text" id="smName" required placeholder="Contoh: Topi Cowboy Hitam / Mary Jane Cream" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -541,6 +618,7 @@
                             <option value="Mary Jane">Mary Jane</option>
                             <option value="Pantofel">Pantofel</option>
                             <option value="Sepatu Pria">Sepatu Pria</option>
+                            <option value="Aksesoris">Aksesoris</option>
                         </select>
                     </div>
                     <div>
@@ -583,7 +661,7 @@
 
                 <div class="p-3 rounded-2xl bg-cream-50 border border-cream-200 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <label class="text-xs font-semibold text-plum-800">Upload Foto Sepatu (Maks. 5 foto)</label>
+                        <label class="text-xs font-semibold text-plum-800">Upload Foto Produk (Maks. 5 foto)</label>
                         <span id="smPhotoCount" class="text-[10px] font-bold text-plum-600">0 / 5</span>
                     </div>
                     <input type="file" id="smImageFile" accept="image/*" multiple onchange="handleShoeImagesUpload(event)" class="w-full text-xs text-plum-700 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-700 file:text-cream-50 hover:file:bg-plum-800 cursor-pointer">
@@ -601,10 +679,10 @@
                         Catat harga beli ke Pengeluaran Keuangan
                     </label>
                     <div id="buyPriceWrap" class="hidden">
-                        <input type="number" id="smBuyPrice" min="0" placeholder="Harga beli sepatu (Rp)" class="w-full px-3 py-2 rounded-lg bg-white border border-cream-200 text-xs">
+                        <input type="number" id="smBuyPrice" min="0" placeholder="Harga beli produk (Rp)" class="w-full px-3 py-2 rounded-lg bg-white border border-cream-200 text-xs">
                     </div>
                 </div>
-                <button type="submit" id="btnSaveShoe" class="w-full py-2.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold">Simpan Data Sepatu</button>
+                <button type="submit" id="btnSaveShoe" class="w-full py-2.5 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold">Simpan Data Produk</button>
             </form>
         </div>
     </div>
@@ -679,9 +757,14 @@
         let editingTxId = null;
         let editingItems = [];
 
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayObj = new Date();
+        const todayStr = todayObj.toISOString().slice(0, 10);
         const tomorrowDate = new Date(); tomorrowDate.setDate(tomorrowDate.getDate() + 1);
         const tomorrowStr = tomorrowDate.toISOString().slice(0, 10);
+
+        let calYear = todayObj.getFullYear();
+        let calMonth = todayObj.getMonth();
+        let calSelectedDate = todayStr;
 
         document.getElementById("financeMonth").value = todayStr.slice(0, 7);
         document.getElementById("dailyDate").value = todayStr;
@@ -732,7 +815,35 @@
             return sum + ((t.startDate || "").startsWith(month) ? Number(t.paid || 0) : 0);
         }, 0);
 
-        // Gabungkan semua data Customer (dari koleksi customers + riwayat transaksi) & Member
+        // Sinkronisasi offset sticky header Stok & Katalog mengikuti tinggi navbar
+        function syncStockStickyOffset() {
+            const h = document.getElementById("mainHeader");
+            const s = document.getElementById("stockStickyHeader");
+            if (h && s) s.style.top = h.offsetHeight + "px";
+        }
+        window.addEventListener("resize", syncStockStickyOffset);
+
+        function updateStockSizeFilterOptions() {
+            const sel = document.getElementById("stockSizeFilter");
+            if (!sel) return;
+            const prev = sel.value || "Semua";
+            const sizeSet = new Set();
+            allShoes.forEach(s => {
+                if (Array.isArray(s.sizes)) {
+                    s.sizes.forEach(z => {
+                        if (z && z.size) sizeSet.add(String(z.size).trim());
+                    });
+                }
+            });
+            const sorted = [...sizeSet].sort((a, b) => {
+                const na = parseFloat(a), nb = parseFloat(b);
+                if (!isNaN(na) && !isNaN(nb)) return na - nb;
+                return a.localeCompare(b);
+            });
+            sel.innerHTML = `<option value="Semua">Semua Size</option>` + sorted.map(sz => `<option value="${sz}">Size ${sz}</option>`).join("");
+            if (sorted.includes(prev) || prev === "Semua") sel.value = prev;
+        }
+
         function getAllCustomersMerged() {
             const map = {};
             allCustomersDb.forEach(c => {
@@ -776,7 +887,6 @@
             window.handleGlobalSearch();
         };
 
-        // Tutup dropdown customer di kasir bila klik di luar
         document.addEventListener("click", (e) => {
             const inp = document.getElementById("posCustSearch");
             const dd = document.getElementById("posCustDropdown");
@@ -789,6 +899,7 @@
             if (user) {
                 document.getElementById("loginScreen").classList.add("hidden");
                 document.getElementById("mainApp").classList.remove("hidden");
+                syncStockStickyOffset();
                 startListeners();
             } else {
                 document.getElementById("loginScreen").classList.remove("hidden");
@@ -817,6 +928,7 @@
         function startListeners() {
             onSnapshot(collection(db, "shoes"), (s) => {
                 allShoes = s.docs.map(d => ({ id: d.id, ...d.data() }));
+                updateStockSizeFilterOptions();
                 window.renderPosCatalog();
                 renderAll();
             });
@@ -838,6 +950,132 @@
                 renderAll();
             });
         }
+
+        // ==================== KALENDER BOOKING ====================
+        window.changeCalendarMonth = (delta) => {
+            calMonth += delta;
+            if (calMonth < 0) { calMonth = 11; calYear--; }
+            if (calMonth > 11) { calMonth = 0; calYear++; }
+            window.renderCalendar();
+        };
+
+        window.goToCalendarToday = () => {
+            calYear = todayObj.getFullYear();
+            calMonth = todayObj.getMonth();
+            calSelectedDate = todayStr;
+            window.renderCalendar();
+        };
+
+        window.selectCalendarDate = (dateStr) => {
+            calSelectedDate = dateStr;
+            window.renderCalendar();
+        };
+
+        window.renderCalendar = () => {
+            const titleEl = document.getElementById("calMonthTitle");
+            const gridEl = document.getElementById("calendarGrid");
+            if (!titleEl || !gridEl) return;
+
+            titleEl.textContent = `${monthNames[calMonth]} ${calYear}`;
+
+            const firstDay = new Date(calYear, calMonth, 1);
+            const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            // Senin = 0, Minggu = 6
+            let startOffset = firstDay.getDay() - 1;
+            if (startOffset < 0) startOffset = 6;
+
+            let html = "";
+            for (let i = 0; i < startOffset; i++) {
+                html += `<div class="h-16 sm:h-20 rounded-xl bg-cream-100/50 border border-dashed border-cream-200"></div>`;
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const mm = String(calMonth + 1).padStart(2, "0");
+                const dd = String(d).padStart(2, "0");
+                const dateStr = `${calYear}-${mm}-${dd}`;
+                const ordersOnDay = allTransactions.filter(t => t.startDate && t.endDate && dateStr >= t.startDate && dateStr <= t.endDate);
+                const count = ordersOnDay.length;
+                const isToday = dateStr === todayStr;
+                const isSelected = dateStr === calSelectedDate;
+
+                html += `
+                <button type="button" onclick="selectCalendarDate('${dateStr}')" class="h-16 sm:h-20 p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${isSelected ? 'bg-plum-700 text-cream-50 border-plum-700 ring-2 ring-plum-300 shadow-md' : isToday ? 'bg-amber-50 border-amber-400 text-plum-900' : count > 0 ? 'bg-emerald-50/70 border-emerald-200 hover:border-emerald-400 text-plum-900' : 'bg-white border-cream-200 hover:border-plum-300 text-plum-900'}">
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-xs sm:text-sm font-bold">${d}</span>
+                        ${isToday ? `<span class="text-[8px] font-bold px-1 rounded ${isSelected ? 'bg-cream-50 text-plum-900' : 'bg-amber-400 text-plum-900'}">Hari Ini</span>` : ''}
+                    </div>
+                    ${count > 0 ? `<div class="w-full"><span class="inline-block w-full text-center px-1 py-0.5 rounded-md text-[9px] sm:text-[10px] font-bold truncate ${isSelected ? 'bg-emerald-400 text-plum-900' : 'bg-plum-700 text-cream-50'}">${count} Order</span></div>` : `<span class="text-[9px] opacity-0">-</span>`}
+                </button>`;
+            }
+
+            gridEl.innerHTML = html;
+
+            // Render detail orderan tanggal terpilih
+            const dayOrders = allTransactions.filter(t => t.startDate && t.endDate && calSelectedDate >= t.startDate && calSelectedDate <= t.endDate);
+            const [yy, mmS, ddS] = calSelectedDate.split("-");
+            const selDateObj = new Date(Number(yy), Number(mmS) - 1, Number(ddS));
+            const dayNamesId = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            document.getElementById("calSelectedDateTitle").textContent = `${dayNamesId[selDateObj.getDay()]}, ${Number(ddS)} ${monthNames[Number(mmS) - 1]} ${yy}`;
+            document.getElementById("calSelectedDateCount").textContent = `${dayOrders.length} order`;
+
+            const listEl = document.getElementById("calSelectedDateOrders");
+            if (!dayOrders.length) {
+                listEl.innerHTML = `<p class="text-xs text-plum-500 py-4 text-center bg-cream-50 rounded-xl border border-dashed border-cream-300">Tidak ada jadwal booking atau sewa aktif pada tanggal ini.</p>`;
+                return;
+            }
+            listEl.innerHTML = dayOrders.map(t => {
+                const summary = getTxSummary(t);
+                const safeName = (t.customerName || "").replace(/'/g, "\\'");
+                const safeShoe = summary.replace(/'/g, "\\'");
+                return `
+                <div class="p-3.5 rounded-xl bg-white border border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.orderStatus === 'Selesai' ? 'bg-cream-200 text-plum-700' : t.orderStatus === 'Disewa' ? 'bg-amber-100 text-amber-800' : 'bg-plum-100 text-plum-800'}">${t.orderStatus}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.payStatus === 'Lunas' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${t.payStatus}</span>
+                            ${t.startDate === calSelectedDate ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">Jadwal Ambil</span>` : ''}
+                            ${t.endDate === calSelectedDate ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">Jadwal Kembali</span>` : ''}
+                        </div>
+                        <p class="font-bold text-sm text-plum-900">${t.customerName} <span class="text-xs font-normal text-plum-500">(${t.customerPhone})</span></p>
+                        <p class="text-plum-700">👟 <strong>${summary}</strong></p>
+                        <p class="text-[11px] text-plum-500">📅 ${t.startDate} s/d ${t.endDate}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 shrink-0">
+                        <button onclick="openReceiptModal('${t.id}')" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold">Nota PDF</button>
+                        <button onclick="openBookingDetail('${t.id}')" class="px-3 py-1.5 rounded-lg bg-plum-100 hover:bg-plum-200 text-plum-900 font-semibold">Lihat Detail</button>
+                        <button onclick="sendWaRemind('${t.customerPhone}','${safeName}','${safeShoe}','${t.startDate}','${t.endDate}',${t.remaining || 0},'${t.orderStatus === 'Disewa' ? 'kembali' : 'ambil'}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">WA</button>
+                    </div>
+                </div>`;
+            }).join("");
+        };
+
+        // ==================== EDIT CUSTOMER ====================
+        window.openCustomerModal = (name, phone) => {
+            document.getElementById("editCustOldPhone").value = phone || "";
+            document.getElementById("cmName").value = name || "";
+            document.getElementById("cmPhone").value = phone || "";
+            document.getElementById("customerModal").classList.remove("hidden");
+        };
+        window.closeCustomerModal = () => document.getElementById("customerModal").classList.add("hidden");
+        window.saveCustomerEdit = async (e) => {
+            e.preventDefault();
+            const oldKey = (document.getElementById("editCustOldPhone").value || "").replace(/\D/g, "");
+            const newName = document.getElementById("cmName").value.trim();
+            const newPhone = document.getElementById("cmPhone").value.trim();
+            const newKey = newPhone.replace(/\D/g, "");
+            if (!newKey) { alert("Nomor WhatsApp tidak valid!"); return; }
+            try {
+                await setDoc(doc(db, "customers", newKey), {
+                    name: newName,
+                    phone: newPhone,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+                if (oldKey && oldKey !== newKey) {
+                    try { await deleteDoc(doc(db, "customers", oldKey)); } catch (_) {}
+                }
+                window.closeCustomerModal();
+            } catch (err) { alert("Gagal menyimpan perubahan customer: " + err.message); }
+        };
 
         // ==================== DROPDOWN SEARCH CUSTOMER & MEMBER DI KASIR ====================
         window.openPosCustomerDropdown = () => {
@@ -898,7 +1136,7 @@
             window.recalcCartTotals();
         };
 
-        // ==================== NOTA DIGITAL (PNG DOWNLOAD & WA) ====================
+        // ==================== NOTA DIGITAL (SAVE PDF & WA) ====================
         window.openReceiptModal = (id) => {
             const t = allTransactions.find(x => x.id === id);
             if (!t) return;
@@ -953,23 +1191,18 @@
         };
         window.closeReceiptModal = () => document.getElementById("receiptModal").classList.add("hidden");
 
-        window.downloadReceiptPng = async () => {
-            const btn = document.getElementById("btnDownloadNota");
-            btn.disabled = true; btn.textContent = "Membuat PNG...";
-            try {
-                const area = document.getElementById("receiptCanvasArea");
-                const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#F9F6F2", useCORS: true });
-                const link = document.createElement("a");
-                link.download = `nota-gallery-bunda-${(activeReceiptTx?.customerName || 'customer').replace(/\s+/g, '-')}.png`;
-                link.href = canvas.toDataURL("image/png");
-                link.click();
-            } catch (err) {
-                alert("Gagal membuat gambar nota: " + err.message);
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="download" class="w-4 h-4"></i> Download PNG`;
-                lucide.createIcons();
-            }
+        window.printReceiptPdf = () => {
+            if (!activeReceiptTx) return;
+            const areaHtml = document.getElementById("receiptCanvasArea").innerHTML;
+            const title = `Nota-${(activeReceiptTx.customerName || 'customer').replace(/\s+/g, '-')}-GalleryBunda`;
+            const w = window.open("", "_blank");
+            w.document.write(`<!DOCTYPE html><html><head><title>${title}</title>
+                <script src="https://cdn.tailwindcss.com"><\/script>
+                <style>body{background:#fff;padding:24px;display:flex;justify-content:center;font-family:Inter,Arial,sans-serif}.nota{width:360px;background:#F9F6F2;border:2px dashed #D8CEE2;border-radius:16px;padding:20px;color:#2E2239}</style>
+            </head><body><div class="nota">${areaHtml}</div>
+                <script>setTimeout(()=>window.print(), 400);<\/script>
+            </body></html>`);
+            w.document.close();
         };
 
         window.shareReceiptWaText = () => {
@@ -1050,7 +1283,7 @@
             const info = document.getElementById("smImageInfo");
             const remaining = 5 - uploadedImages.length;
             if (remaining <= 0) {
-                info.textContent = "⚠️ Maksimal 5 foto per sepatu. Hapus salah satu foto dulu.";
+                info.textContent = "⚠️ Maksimal 5 foto per produk. Hapus salah satu foto dulu.";
                 event.target.value = "";
                 return;
             }
@@ -1070,7 +1303,7 @@
             const q = activeTab === "pos" ? getGlobalQuery() : "";
             const grid = document.getElementById("posCatalogGrid");
             const filtered = allShoes.filter(s => (s.name || "").toLowerCase().includes(q) || (s.category || "").toLowerCase().includes(q));
-            if (!filtered.length) { grid.innerHTML = `<p class="col-span-full text-center text-xs text-plum-500 py-4">Sepatu tidak ditemukan.</p>`; return; }
+            if (!filtered.length) { grid.innerHTML = `<p class="col-span-full text-center text-xs text-plum-500 py-4">Produk tidak ditemukan.</p>`; return; }
             grid.innerHTML = filtered.map(s => {
                 const isSelected = selectedShoe && selectedShoe.id === s.id;
                 const img = getShoeImages(s)[0];
@@ -1137,7 +1370,7 @@
             const totalQty = cart.reduce((a, b) => a + b.qty, 0);
             document.getElementById("cartTotalQty").textContent = totalQty;
             if (!cart.length) {
-                el.innerHTML = `<p class="text-xs text-plum-500 py-3 text-center bg-cream-50 rounded-xl border border-dashed border-cream-300">Keranjang masih kosong. Pilih sepatu di atas lalu klik "+ Tambah ke Keranjang".</p>`;
+                el.innerHTML = `<p class="text-xs text-plum-500 py-3 text-center bg-cream-50 rounded-xl border border-dashed border-cream-300">Keranjang masih kosong. Pilih item di atas lalu klik "+ Tambah ke Keranjang".</p>`;
                 return;
             }
             el.innerHTML = cart.map((item, i) => `
@@ -1193,7 +1426,7 @@
 
         window.saveTransaction = async (e) => {
             e.preventDefault();
-            if (!cart.length) { alert("Keranjang masih kosong! Tambahkan minimal 1 sepatu."); return; }
+            if (!cart.length) { alert("Keranjang masih kosong! Tambahkan minimal 1 item."); return; }
             const btn = document.getElementById("btnSavePos"); btn.disabled = true; btn.textContent = "Menyimpan...";
             const memberId = document.getElementById("posSelectedMemberId").value;
             const customerName = document.getElementById("posName").value.trim();
@@ -1224,7 +1457,6 @@
             };
             try {
                 const docRef = await addDoc(collection(db, "transactions"), payload);
-                // Otomatis simpan ke koleksi customers agar selalu tersedia di dropdown kasir
                 const custKey = customerPhone.replace(/\D/g, "");
                 if (custKey) {
                     await setDoc(doc(db, "customers", custKey), {
@@ -1304,7 +1536,7 @@
                     </div>` : ''}
 
                     <div class="space-y-2">
-                        <p class="text-xs font-bold text-plum-800">Daftar Sepatu (${totalQty} pcs)</p>
+                        <p class="text-xs font-bold text-plum-800">Daftar Item (${totalQty} pcs)</p>
                         <div class="space-y-2">
                             ${items.map(item => {
                                 const shoeRef = allShoes.find(s => s.id === item.shoeId);
@@ -1357,15 +1589,15 @@
                     </div>
 
                     <div class="space-y-2">
-                        <p class="font-bold text-plum-800">Daftar Sepatu (Ubah / Hapus)</p>
+                        <p class="font-bold text-plum-800">Daftar Item (Ubah / Hapus)</p>
                         <div id="editItemsList" class="space-y-2"></div>
                     </div>
 
                     <div class="p-3 rounded-2xl bg-plum-50 border border-plum-200 space-y-2">
-                        <p class="font-bold text-plum-900">+ Tambah Sepatu Lain</p>
+                        <p class="font-bold text-plum-900">+ Tambah Item Lain</p>
                         <div class="grid grid-cols-12 gap-1.5">
                             <select id="edAddShoeId" onchange="updateEditAddSizeOpts()" class="col-span-12 px-2 py-1.5 rounded-lg bg-white border border-cream-300">
-                                <option value="">-- Pilih Sepatu --</option>
+                                <option value="">-- Pilih Item --</option>
                                 ${shoeOptions}
                             </select>
                             <select id="edAddSize" class="col-span-4 px-2 py-1.5 rounded-lg bg-white border border-cream-300">
@@ -1399,7 +1631,7 @@
             const wrap = document.getElementById("editItemsList");
             if (!wrap) return;
             if (!editingItems.length) {
-                wrap.innerHTML = `<p class="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 p-2 rounded-lg text-center">Belum ada sepatu. Tambahkan minimal 1 sepatu di bawah.</p>`;
+                wrap.innerHTML = `<p class="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 p-2 rounded-lg text-center">Belum ada item. Tambahkan minimal 1 item di bawah.</p>`;
                 return;
             }
             wrap.innerHTML = editingItems.map((item, idx) => `
@@ -1443,7 +1675,7 @@
         window.addEditBookingItem = () => {
             const shoeId = document.getElementById("edAddShoeId").value;
             const s = allShoes.find(x => x.id === shoeId);
-            if (!s) { alert("Pilih sepatu terlebih dahulu!"); return; }
+            if (!s) { alert("Pilih item terlebih dahulu!"); return; }
             const size = document.getElementById("edAddSize").value || "-";
             const qty = Math.max(1, Number(document.getElementById("edAddQty").value || 1));
             editingItems.push({
@@ -1478,7 +1710,7 @@
 
         window.saveEditedBooking = async (e) => {
             e.preventDefault();
-            if (!editingItems.length) { alert("Minimal harus ada 1 sepatu dalam pesanan!"); return; }
+            if (!editingItems.length) { alert("Minimal harus ada 1 item dalam pesanan!"); return; }
             const t = allTransactions.find(x => x.id === editingTxId);
             if (!t) return;
 
@@ -1548,13 +1780,13 @@
         window.sendWaRemind = (phone, name, shoe, start, end, remaining, type) => {
             let msg = `Halo kak *${name}*, kami dari *Gallery Bunda Sewa Sepatu* 😊`;
             if (type === "ambil") {
-                msg += `\n\nSekadar mengingatkan untuk jadwal *pengambilan* sewa sepatu *${shoe}* pada tanggal *${start}* ya kak.`;
+                msg += `\n\nSekadar mengingatkan untuk jadwal *pengambilan* sewa *${shoe}* pada tanggal *${start}* ya kak.`;
                 if (remaining > 0) msg += `\nSisa pelunasan: *${rp(remaining)}*.`;
                 msg += `\n\nDitunggu kedatangannya!`;
             } else if (type === "kembali") {
-                msg += `\n\nSekadar mengingatkan untuk jadwal *pengembalian* sepatu *${shoe}* pada tanggal *${end}* ya kak. Terima kasih!`;
+                msg += `\n\nSekadar mengingatkan untuk jadwal *pengembalian* *${shoe}* pada tanggal *${end}* ya kak. Terima kasih!`;
             } else if (type === "lunas") {
-                msg += `\n\nMenginfokan untuk pesanan sepatu *${shoe}* (${start} s/d ${end}) masih ada sisa pelunasan sebesar *${rp(remaining)}*. Terima kasih!`;
+                msg += `\n\nMenginfokan untuk pesanan *${shoe}* (${start} s/d ${end}) masih ada sisa pelunasan sebesar *${rp(remaining)}*. Terima kasih!`;
             } else if (type === "promo") {
                 msg += `\n\nKami lagi ada info promo / koleksi terbaru nih di *Gallery Bunda Sewa Sepatu*. Yuk cek katalog kami!`;
             }
@@ -1622,9 +1854,9 @@
 
             if (id) {
                 const s = allShoes.find(x => x.id === id);
-                document.getElementById("shoeModalTitle").textContent = "Edit Sepatu Katalog";
+                document.getElementById("shoeModalTitle").textContent = "Edit Produk Katalog";
                 document.getElementById("smName").value = s.name || "";
-                document.getElementById("smCat").value = ["Boots", "Heels", "Mary Jane", "Pantofel", "Sepatu Pria"].includes(s.category) ? s.category : "Boots";
+                document.getElementById("smCat").value = ["Boots", "Heels", "Mary Jane", "Pantofel", "Sepatu Pria", "Aksesoris"].includes(s.category) ? s.category : "Boots";
                 document.getElementById("smPrice").value = s.price || 0;
                 document.getElementById("smStatus").value = s.status || "Tersedia";
                 document.getElementById("smDesc").value = s.description || "";
@@ -1638,12 +1870,12 @@
                 if (Array.isArray(s.sizes) && s.sizes.length) {
                     s.sizes.forEach(z => window.addSizeRow(z.size || "", z.cm || "", z.qty !== undefined ? z.qty : 1));
                 } else {
-                    window.addSizeRow("38", "", 1);
+                    window.addSizeRow("All Size", "", 1);
                 }
                 document.getElementById("smImageInfo").textContent = "Tambah foto baru atau klik × pada foto untuk menghapus.";
                 expWrap.classList.add("hidden");
             } else {
-                document.getElementById("shoeModalTitle").textContent = "Tambah Sepatu Baru";
+                document.getElementById("shoeModalTitle").textContent = "Tambah Produk Baru";
                 document.getElementById("smName").value = "";
                 document.getElementById("smCat").value = "Boots";
                 document.getElementById("smPrice").value = "";
@@ -1672,7 +1904,7 @@
                 cm: r.querySelector(".cm-input").value.trim() || "-",
                 qty: Math.max(0, Number(r.querySelector(".qty-input").value || 0))
             })).filter(z => z.size);
-            if (!sizesArr.length) { alert("Minimal isi 1 ukuran & qty!"); btn.disabled = false; btn.textContent = "Simpan Data Sepatu"; return; }
+            if (!sizesArr.length) { alert("Minimal isi 1 ukuran & qty!"); btn.disabled = false; btn.textContent = "Simpan Data Produk"; return; }
             const totalQty = sizesArr.reduce((a, b) => a + b.qty, 0);
             const selectedVariations = [...document.querySelectorAll("#variationCheckboxes .var-cb:checked")].map(cb => cb.value);
             const fallbackImg = "https://placehold.co/600x600/EAE4EF/3E2F4C?text=Gallery+Bunda";
@@ -1709,8 +1941,8 @@
                     }
                 }
                 window.closeShoeModal();
-            } catch (err) { alert("Gagal menyimpan sepatu: " + err.message); }
-            finally { btn.disabled = false; btn.textContent = "Simpan Data Sepatu"; }
+            } catch (err) { alert("Gagal menyimpan produk: " + err.message); }
+            finally { btn.disabled = false; btn.textContent = "Simpan Data Produk"; }
         };
 
         window.deleteShoe = async (id, name) => { if (confirm(`Hapus permanen "${name}" dari katalog & stok?`)) await deleteDoc(doc(db, "shoes", id)); };
@@ -1729,15 +1961,16 @@
 
         window.switchTab = (tab) => {
             activeTab = tab;
-            ["dashboard", "pos", "bookings", "customers", "members", "stock", "finance"].forEach(t => document.getElementById(`tab-${t}`).classList.add("hidden"));
+            ["dashboard", "pos", "bookings", "calendar", "customers", "members", "stock", "finance"].forEach(t => document.getElementById(`tab-${t}`).classList.add("hidden"));
             document.getElementById(`tab-${tab}`).classList.remove("hidden");
             document.querySelectorAll(".nav-tab").forEach(btn => {
                 btn.className = btn.dataset.tab === tab ? "nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-cream-50 text-cream-50 whitespace-nowrap" : "nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap";
             });
             const placeholders = {
                 dashboard: "Cari...",
-                pos: "Cari sepatu di kasir...",
-                bookings: "Cari nama, WA, sepatu...",
+                pos: "Cari sepatu / aksesoris...",
+                bookings: "Cari nama, WA, item...",
+                calendar: "Kalender...",
                 customers: "Cari customer / WA...",
                 members: "Cari member / WA...",
                 stock: "Cari sepatu / kategori...",
@@ -1745,6 +1978,8 @@
             };
             const inp = document.getElementById("globalSearchInput");
             if (inp) inp.placeholder = placeholders[tab] || "Cari...";
+            if (tab === "stock") syncStockStickyOffset();
+            if (tab === "calendar") window.renderCalendar();
             window.handleGlobalSearch();
         };
 
@@ -1760,15 +1995,15 @@
                 const diffStart = Math.round((new Date(t.startDate) - new Date(todayStr)) / 86400000);
                 const diffEnd = Math.round((new Date(t.endDate) - new Date(todayStr)) / 86400000);
                 const summary = getTxSummary(t);
-                if (t.orderStatus === "Booking" && diffStart <= 3 && diffStart >= 0) alerts.push(`⏰ <strong>Siapkan Sepatu:</strong> ${summary} di-booking <strong>${t.customerName}</strong> (${diffStart === 0 ? 'HARI INI' : 'H-' + diffStart}, tgl ${t.startDate}).`);
+                if (t.orderStatus === "Booking" && diffStart <= 3 && diffStart >= 0) alerts.push(`⏰ <strong>Siapkan Item:</strong> ${summary} di-booking <strong>${t.customerName}</strong> (${diffStart === 0 ? 'HARI INI' : 'H-' + diffStart}, tgl ${t.startDate}).`);
                 if (t.orderStatus === "Disewa" && diffEnd === 0) alerts.push(`📦 <strong>Jatuh Tempo Hari Ini:</strong> ${summary} dari <strong>${t.customerName}</strong>.`);
                 if (t.orderStatus === "Disewa" && diffEnd < 0) alerts.push(`🚨 <strong>TERLAMBAT:</strong> ${summary} dari <strong>${t.customerName}</strong> lewat ${Math.abs(diffEnd)} hari.`);
                 if (t.payStatus === "DP") alerts.push(`💳 <strong>Belum Lunas:</strong> ${t.customerName} (${summary}) sisa ${rp(t.remaining)}.`);
             });
             allShoes.forEach(s => {
                 if (s.status === "Harus Dibersihkan") alerts.push(`🧼 <strong>Harus Dibersihkan:</strong> ${s.name}`);
-                if (s.status === "Rusak") alerts.push(`🛠️ <strong>Sepatu Rusak:</strong> ${s.name}`);
-                if (s.status === "Hilang") alerts.push(`❌ <strong>Sepatu Hilang:</strong> ${s.name}`);
+                if (s.status === "Rusak") alerts.push(`🛠️ <strong>Rusak:</strong> ${s.name}`);
+                if (s.status === "Hilang") alerts.push(`❌ <strong>Hilang:</strong> ${s.name}`);
             });
             return alerts;
         }
@@ -1797,6 +2032,7 @@
             document.getElementById("notifModalList").innerHTML = alertHtml;
 
             window.renderBookings();
+            window.renderCalendar();
             window.renderCustomers();
             window.renderMembers();
             window.renderStock();
@@ -1938,7 +2174,7 @@
                         <p class="text-[11px] text-plum-500">📅 Sewa: <strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong></p>
                     </div>
                     <div class="flex flex-wrap gap-1.5 shrink-0">
-                        <button onclick="openReceiptModal('${t.id}')" class="px-3 py-1.5 rounded-lg bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold">Nota Digital</button>
+                        <button onclick="openReceiptModal('${t.id}')" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold">Nota PDF</button>
                         <button onclick="openBookingDetail('${t.id}')" class="px-3 py-1.5 rounded-lg bg-plum-100 hover:bg-plum-200 text-plum-900 text-xs font-semibold">Lihat Detail</button>
                         ${t.orderStatus === 'Booking' ? `<button onclick="sendWaRemind('${t.customerPhone}','${safeName}','${safeShoe}','${t.startDate}','${t.endDate}',${t.remaining || 0},'ambil')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">WA Ambil</button>` : ''}
                         ${t.orderStatus === 'Disewa' ? `<button onclick="sendWaRemind('${t.customerPhone}','${safeName}','${safeShoe}','${t.startDate}','${t.endDate}',${t.remaining || 0},'kembali')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">WA Kembali</button>` : ''}
@@ -1959,6 +2195,7 @@
             if (!list.length) { el.innerHTML = `<div class="col-span-full text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Belum ada data customer.</div>`; return; }
             el.innerHTML = list.map(c => {
                 const safeName = (c.name || "").replace(/'/g, "\\'");
+                const safePhone = (c.phone || "").replace(/'/g, "\\'");
                 return `
                 <div class="bg-[#FBF9F6] rounded-2xl p-4 border border-cream-200 shadow-sm flex items-center justify-between gap-3">
                     <div>
@@ -1966,6 +2203,7 @@
                         <p class="text-xs text-plum-600">${c.phone} • Sewa <strong>${c.count}x</strong>${c.lastDate ? ` • Terakhir: ${c.lastDate}` : ''}</p>
                     </div>
                     <div class="flex flex-wrap gap-1.5 shrink-0">
+                        <button onclick="openCustomerModal('${safeName}','${safePhone}')" class="px-3 py-1.5 rounded-lg bg-plum-100 hover:bg-plum-200 text-plum-900 text-xs font-semibold">Edit</button>
                         <button onclick="sendWaRemind('${c.phone}','${safeName}','','','',0,'promo')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">WA Promo</button>
                         ${!c.isMember ? `<button onclick="promoteToMember('${safeName}','${c.phone}')" class="px-3 py-1.5 rounded-lg bg-plum-700 text-cream-50 text-xs font-semibold">+ Member</button>` : ''}
                     </div>
@@ -2002,6 +2240,7 @@
             const q = activeTab === "stock" ? getGlobalQuery() : "";
             const statusVal = document.getElementById("stockStatusFilter")?.value || "Semua";
             const varVal = document.getElementById("stockVarFilter")?.value || "Semua";
+            const sizeVal = document.getElementById("stockSizeFilter")?.value || "Semua";
             const el = document.getElementById("stockList");
 
             const list = allShoes.filter(s => {
@@ -2009,12 +2248,13 @@
                 const matchStatus = statusVal === "Semua" ? true : (s.status || "Tersedia") === statusVal;
                 const varsArr = Array.isArray(s.variations) ? s.variations : (s.gender ? s.gender.split(",").map(x => x.trim()) : []);
                 const matchVar = varVal === "Semua" ? true : varsArr.includes(varVal);
+                const matchSize = sizeVal === "Semua" ? true : (Array.isArray(s.sizes) && s.sizes.some(z => String(z.size).trim() === sizeVal));
                 const varsStr = varsArr.join(" ").toLowerCase();
                 const matchQ = !q || (s.name || "").toLowerCase().includes(q) || (s.category || "").toLowerCase().includes(q) || varsStr.includes(q);
-                return matchCat && matchStatus && matchVar && matchQ;
+                return matchCat && matchStatus && matchVar && matchSize && matchQ;
             });
 
-            if (!list.length) { el.innerHTML = `<div class="col-span-full text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Tidak ada sepatu pada filter ini.</div>`; return; }
+            if (!list.length) { el.innerHTML = `<div class="col-span-full text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Tidak ada produk pada filter ini.</div>`; return; }
             const statuses = ["Tersedia", "Disewa", "Harus Dibersihkan", "Sedang Dibersihkan", "Rusak", "Hilang"];
             el.innerHTML = list.map(s => {
                 const safeName = (s.name || "").replace(/'/g, "\\'");
@@ -2087,13 +2327,13 @@
         };
 
         window.exportStockCsv = () => {
-            const rows = [["Nama Sepatu", "Kategori", "Variasi", "Harga Sewa/Hari", "Ukuran (Qty)", "Total Qty", "Status Kondisi", "Deskripsi"]];
+            const rows = [["Nama Produk", "Kategori", "Variasi", "Harga Sewa/Hari", "Ukuran (Qty)", "Total Qty", "Status Kondisi", "Deskripsi"]];
             allShoes.forEach(s => {
                 const sizesTxt = Array.isArray(s.sizes) && s.sizes.length ? s.sizes.map(z => `${z.size} (${z.qty !== undefined ? z.qty : 1})`).join(" / ") : "-";
                 const varTxt = Array.isArray(s.variations) ? s.variations.join(", ") : (s.gender || "-");
                 rows.push([s.name, s.category || "-", varTxt, s.price || 0, sizesTxt, getShoeTotalQty(s), s.status || "Tersedia", s.description || ""]);
             });
-            downloadCsv(`stok-sepatu-gallery-bunda-${todayStr}.csv`, rows);
+            downloadCsv(`stok-gallery-bunda-${todayStr}.csv`, rows);
         };
 
         window.exportExpensesCsv = () => {
@@ -2106,8 +2346,8 @@
             const month = document.getElementById("financeMonth").value;
             let title = "", tableHtml = "";
             if (type === "stock") {
-                title = `Laporan Stok Sepatu - Gallery Bunda (${todayStr})`;
-                tableHtml = `<table><thead><tr><th>No</th><th>Nama Sepatu</th><th>Kategori</th><th>Variasi</th><th>Ukuran (Qty)</th><th>Total Qty</th><th>Harga/Hari</th><th>Status</th></tr></thead><tbody>` +
+                title = `Laporan Stok Produk - Gallery Bunda (${todayStr})`;
+                tableHtml = `<table><thead><tr><th>No</th><th>Nama Produk</th><th>Kategori</th><th>Variasi</th><th>Ukuran (Qty)</th><th>Total Qty</th><th>Harga/Hari</th><th>Status</th></tr></thead><tbody>` +
                     allShoes.map((s, i) => `<tr><td>${i + 1}</td><td>${s.name}</td><td>${s.category || '-'}</td><td>${Array.isArray(s.variations) ? s.variations.join(", ") : (s.gender || '-')}</td><td>${Array.isArray(s.sizes) ? s.sizes.map(z => `${z.size}(${z.qty !== undefined ? z.qty : 1})`).join(", ") : '-'}</td><td>${getShoeTotalQty(s)}</td><td>${rp(s.price)}</td><td>${s.status || 'Tersedia'}</td></tr>`).join("") +
                     `</tbody></table>`;
             } else if (type === "transactions") {
