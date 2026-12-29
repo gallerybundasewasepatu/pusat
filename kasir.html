@@ -59,7 +59,7 @@
 
     <!-- ==================== APLIKASI UTAMA (SETELAH LOGIN) ==================== -->
     <div id="mainApp" class="hidden min-h-screen flex flex-col">
-        <!-- Header -->
+        <!-- Sticky Header + Navigation Tabs + Global Search -->
         <header class="sticky top-0 z-40 bg-plum-900 text-cream-50 shadow-md">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
@@ -82,16 +82,26 @@
                     </button>
                 </div>
             </div>
-            <!-- Navigation Tabs -->
-            <div class="bg-plum-800/90 border-t border-plum-700/60">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto text-xs font-semibold">
-                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab px-4 py-3 border-b-2 border-cream-50 text-cream-50 whitespace-nowrap">Ringkasan</button>
-                    <button onclick="switchTab('pos')" data-tab="pos" class="nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">+ Kasir / Booking</button>
-                    <button onclick="switchTab('bookings')" data-tab="bookings" class="nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Jadwal & Booking</button>
-                    <button onclick="switchTab('customers')" data-tab="customers" class="nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Data Customer</button>
-                    <button onclick="switchTab('members')" data-tab="members" class="nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Data Member</button>
-                    <button onclick="switchTab('stock')" data-tab="stock" class="nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Stok & Katalog</button>
-                    <button onclick="switchTab('finance')" data-tab="finance" class="nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Keuangan & Export</button>
+            <!-- Navigation Tabs & Sticky Global Search -->
+            <div class="bg-plum-800/95 border-t border-plum-700/60">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center md:justify-between gap-2 py-1 md:py-0">
+                    <div class="flex gap-1 overflow-x-auto text-xs font-semibold">
+                        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-cream-50 text-cream-50 whitespace-nowrap">Ringkasan</button>
+                        <button onclick="switchTab('pos')" data-tab="pos" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">+ Kasir / Booking</button>
+                        <button onclick="switchTab('bookings')" data-tab="bookings" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Jadwal & Booking</button>
+                        <button onclick="switchTab('customers')" data-tab="customers" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Data Customer</button>
+                        <button onclick="switchTab('members')" data-tab="members" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Data Member</button>
+                        <button onclick="switchTab('stock')" data-tab="stock" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Stok & Katalog</button>
+                        <button onclick="switchTab('finance')" data-tab="finance" class="nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap">Keuangan & Export</button>
+                    </div>
+                    <!-- Sticky Global Search Bar -->
+                    <div class="relative w-full md:w-64 shrink-0 pb-1.5 md:pb-0">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-plum-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="globalSearchInput" oninput="handleGlobalSearch()" placeholder="Cari di tab aktif..." class="w-full pl-8 pr-7 py-1.5 rounded-full bg-plum-900/90 border border-plum-600 text-xs text-cream-50 placeholder-plum-300 focus:outline-none focus:ring-2 focus:ring-cream-200">
+                        <button type="button" id="clearGlobalSearchBtn" onclick="clearGlobalSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-plum-300 hover:text-white">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </header>
@@ -198,15 +208,16 @@
             <section id="tab-pos" class="hidden">
                 <div class="bg-[#FBF9F6] rounded-2xl p-5 sm:p-6 border border-cream-200 shadow-sm max-w-5xl mx-auto">
                     <h2 class="font-serif text-xl font-bold text-plum-900 mb-1">Input Transaksi Kasir / Booking (Bisa Banyak Sepatu)</h2>
-                    <p class="text-xs text-plum-600 mb-5">Pilih sepatu → atur ukuran, jumlah & catatan → klik <strong>+ Tambah ke Keranjang</strong>. Diskon member otomatis: Stempel 4 (5%), 7 (10%), 10 (50%).</p>
+                    <p class="text-xs text-plum-600 mb-5">Cari sepatu lewat <strong>pencarian di navbar atas</strong>. Pilih customer/member dari dropdown agar tidak perlu ketik ulang. Diskon member otomatis: Stempel 4 (5%), 7 (10%), 10 (50%).</p>
 
                     <form id="posForm" onsubmit="saveTransaction(event)" class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                            <div>
-                                <label class="block text-xs font-semibold text-plum-800 mb-1">Pilih Member (Opsional)</label>
-                                <select id="posMemberSelect" onchange="fillMemberData()" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-xs">
-                                    <option value="">-- Customer Baru / Umum --</option>
-                                </select>
+                            <!-- Dropdown Customer & Member dengan Pencarian Nama -->
+                            <div class="relative">
+                                <label class="block text-xs font-semibold text-plum-800 mb-1">Pilih Customer / Member</label>
+                                <input type="text" id="posCustSearch" oninput="renderPosCustomerDropdown()" onfocus="openPosCustomerDropdown()" autocomplete="off" placeholder="Cari nama / WA tersimpan..." class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
+                                <input type="hidden" id="posSelectedMemberId">
+                                <div id="posCustDropdown" class="hidden absolute z-30 left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-cream-300 rounded-xl shadow-lg text-xs divide-y divide-cream-100"></div>
                                 <p id="posMemberDiscountBadge" class="hidden mt-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-lg"></p>
                             </div>
                             <div>
@@ -243,8 +254,7 @@
 
                         <div class="pt-4 border-t border-cream-200 space-y-3">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <label class="text-xs font-semibold text-plum-800">1. Pilih Sepatu dari Katalog</label>
-                                <input type="text" id="posShoeSearch" oninput="renderPosCatalog()" placeholder="Cari nama sepatu..." class="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
+                                <label class="text-xs font-semibold text-plum-800">1. Pilih Sepatu dari Katalog <span class="font-normal text-plum-500">(gunakan pencarian di navbar atas)</span></label>
                             </div>
                             <div id="posCatalogGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-56 overflow-y-auto p-1"></div>
 
@@ -335,16 +345,12 @@
                         <button onclick="setBookingFilter('Disewa')" data-bf="Disewa" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Sedang Disewa</button>
                         <button onclick="setBookingFilter('BelumLunas')" data-bf="BelumLunas" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Belum Lunas</button>
                         <button onclick="setBookingFilter('Selesai')" data-bf="Selesai" class="bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Selesai</button>
+                        <select id="bookingMonthFilter" onchange="renderBookings()" class="px-3 py-1.5 rounded-full bg-[#FBF9F6] border border-cream-300 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
+                            <option value="Semua">Semua Bulan</option>
+                        </select>
                         <button onclick="exportTransactionsCsv()" class="px-3 py-1.5 rounded-full bg-emerald-700 text-white">Excel (CSV)</button>
                         <button onclick="printReport('transactions')" class="px-3 py-1.5 rounded-full bg-rose-700 text-white">Save PDF</button>
                     </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="text" id="bookingSearch" oninput="renderBookings()" placeholder="Cari nama penyewa, nomor WA, atau nama sepatu..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
-                    <select id="bookingMonthFilter" onchange="renderBookings()" class="px-3.5 py-2.5 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
-                        <option value="Semua">Semua Bulan</option>
-                    </select>
                 </div>
 
                 <div id="bookingsList" class="space-y-3"></div>
@@ -355,9 +361,8 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="font-serif text-xl font-bold text-plum-900">Data Customer (Pernah Booking)</h2>
-                        <p class="text-xs text-plum-600">Otomatis terdata dari riwayat transaksi. Langsung chat WA untuk info promo.</p>
+                        <p class="text-xs text-plum-600">Otomatis tersimpan dari transaksi kasir & bisa dipilih langsung di dropdown Kasir. Gunakan pencarian di navbar atas.</p>
                     </div>
-                    <input type="text" id="custSearch" oninput="renderCustomers()" placeholder="Cari nama / nomor WA..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
                 </div>
                 <div id="customersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </section>
@@ -369,10 +374,7 @@
                         <h2 class="font-serif text-xl font-bold text-plum-900">Data Member & Stempel Diskon</h2>
                         <p class="text-xs text-plum-600">Stempel ke-4: Diskon 5% • Stempel ke-7: Diskon 10% • Stempel ke-10: Diskon 50%.</p>
                     </div>
-                    <div class="flex gap-2 w-full sm:w-auto">
-                        <input type="text" id="memberSearch" oninput="renderMembers()" placeholder="Cari nama / WA member..." class="flex-1 sm:w-52 px-3 py-2 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
-                        <button onclick="openMemberModal()" class="px-4 py-2 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold whitespace-nowrap">+ Tambah Member</button>
-                    </div>
+                    <button onclick="openMemberModal()" class="px-4 py-2 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold whitespace-nowrap">+ Tambah Member</button>
                 </div>
                 <div id="membersList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </section>
@@ -397,17 +399,36 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <!-- Baris Filter Kategori (Pill) + Dropdown Kondisi & Variasi -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
-                        <button onclick="setStockFilter('Semua')" data-sf="Semua" class="sf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50">Semua</button>
-                        <button onclick="setStockFilter('Tersedia')" data-sf="Tersedia" class="sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Tersedia</button>
-                        <button onclick="setStockFilter('Disewa')" data-sf="Disewa" class="sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Disewa</button>
-                        <button onclick="setStockFilter('Harus Dibersihkan')" data-sf="Harus Dibersihkan" class="sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Harus Dibersihkan</button>
-                        <button onclick="setStockFilter('Sedang Dibersihkan')" data-sf="Sedang Dibersihkan" class="sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Sedang Dibersihkan</button>
-                        <button onclick="setStockFilter('Rusak')" data-sf="Rusak" class="sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Rusak</button>
-                        <button onclick="setStockFilter('Hilang')" data-sf="Hilang" class="sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Hilang</button>
+                        <button onclick="setStockCatFilter('Semua')" data-sc="Semua" class="sc-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50">Semua</button>
+                        <button onclick="setStockCatFilter('Boots')" data-sc="Boots" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Boots</button>
+                        <button onclick="setStockCatFilter('Heels')" data-sc="Heels" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Heels</button>
+                        <button onclick="setStockCatFilter('Mary Jane')" data-sc="Mary Jane" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Mary Jane</button>
+                        <button onclick="setStockCatFilter('Pantofel')" data-sc="Pantofel" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Pantofel</button>
+                        <button onclick="setStockCatFilter('Sepatu Pria')" data-sc="Sepatu Pria" class="sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800">Sepatu Pria</button>
                     </div>
-                    <input type="text" id="stockSearch" oninput="renderStock()" placeholder="Cari sepatu di katalog..." class="w-full sm:w-56 px-3.5 py-2 rounded-xl bg-[#FBF9F6] border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
+                    <div class="flex flex-wrap gap-2">
+                        <select id="stockStatusFilter" onchange="renderStock()" class="px-3 py-1.5 rounded-xl bg-[#FBF9F6] border border-cream-300 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
+                            <option value="Semua">Semua Kondisi</option>
+                            <option value="Tersedia">Tersedia</option>
+                            <option value="Disewa">Disewa</option>
+                            <option value="Harus Dibersihkan">Harus Dibersihkan</option>
+                            <option value="Sedang Dibersihkan">Sedang Dibersihkan</option>
+                            <option value="Rusak">Rusak</option>
+                            <option value="Hilang">Hilang</option>
+                        </select>
+                        <select id="stockVarFilter" onchange="renderStock()" class="px-3 py-1.5 rounded-xl bg-[#FBF9F6] border border-cream-300 text-xs font-semibold text-plum-900 focus:outline-none focus:ring-2 focus:ring-plum-300">
+                            <option value="Semua">Semua Variasi</option>
+                            <option value="Cowo">Cowo</option>
+                            <option value="Cewe">Cewe</option>
+                            <option value="Unisex">Unisex</option>
+                            <option value="Boots Panjang">Boots Panjang</option>
+                            <option value="Boots Pendek">Boots Pendek</option>
+                            <option value="Close Toe">Close Toe</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div id="stockList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
@@ -519,6 +540,7 @@
                             <option value="Heels">Heels</option>
                             <option value="Mary Jane">Mary Jane</option>
                             <option value="Pantofel">Pantofel</option>
+                            <option value="Sepatu Pria">Sepatu Pria</option>
                         </select>
                     </div>
                     <div>
@@ -645,8 +667,9 @@
         const db = getFirestore(app);
         const googleProvider = new GoogleAuthProvider();
 
-        let allShoes = [], allMembers = [], allTransactions = [], allExpenses = [];
-        let bookingFilter = "Semua", stockFilter = "Semua";
+        let allShoes = [], allMembers = [], allCustomersDb = [], allTransactions = [], allExpenses = [];
+        let activeTab = "dashboard";
+        let bookingFilter = "Semua", stockCatFilter = "Semua";
         let selectedShoe = null;
         let cart = [];
         let currentDiscountPct = 0;
@@ -668,6 +691,7 @@
 
         const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
         const cleanPhone = (p) => (p || "").replace(/\D/g, "").replace(/^0/, "62");
+        const getGlobalQuery = () => (document.getElementById("globalSearchInput")?.value || "").trim().toLowerCase();
         const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
         const formatMonthLabel = (ym) => {
             if (!ym || !ym.includes("-")) return ym;
@@ -708,6 +732,59 @@
             return sum + ((t.startDate || "").startsWith(month) ? Number(t.paid || 0) : 0);
         }, 0);
 
+        // Gabungkan semua data Customer (dari koleksi customers + riwayat transaksi) & Member
+        function getAllCustomersMerged() {
+            const map = {};
+            allCustomersDb.forEach(c => {
+                const key = (c.phone || "").replace(/\D/g, "");
+                if (!key) return;
+                map[key] = { name: c.name, phone: c.phone, count: 0, lastDate: c.lastDate || "", isMember: false, memberId: "", stamps: 0 };
+            });
+            allTransactions.forEach(t => {
+                const key = (t.customerPhone || "").replace(/\D/g, "");
+                if (!key) return;
+                if (!map[key]) map[key] = { name: t.customerName, phone: t.customerPhone, count: 0, lastDate: t.startDate || "", isMember: false, memberId: "", stamps: 0 };
+                map[key].count++;
+                if ((t.startDate || "") > map[key].lastDate) map[key].lastDate = t.startDate;
+            });
+            allMembers.forEach(m => {
+                const key = (m.phone || "").replace(/\D/g, "");
+                if (!key) return;
+                if (!map[key]) map[key] = { name: m.name, phone: m.phone, count: 0, lastDate: "", isMember: true, memberId: m.id, stamps: Number(m.stamps || 0) };
+                else {
+                    map[key].name = m.name || map[key].name;
+                    map[key].isMember = true;
+                    map[key].memberId = m.id;
+                    map[key].stamps = Number(m.stamps || 0);
+                }
+            });
+            return Object.values(map).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        }
+
+        // ==================== PENCARIAN GLOBAL STICKY ====================
+        window.handleGlobalSearch = () => {
+            const q = getGlobalQuery();
+            document.getElementById("clearGlobalSearchBtn").classList.toggle("hidden", !q);
+            if (activeTab === "pos") window.renderPosCatalog();
+            else if (activeTab === "bookings") window.renderBookings();
+            else if (activeTab === "customers") window.renderCustomers();
+            else if (activeTab === "members") window.renderMembers();
+            else if (activeTab === "stock") window.renderStock();
+        };
+        window.clearGlobalSearch = () => {
+            document.getElementById("globalSearchInput").value = "";
+            window.handleGlobalSearch();
+        };
+
+        // Tutup dropdown customer di kasir bila klik di luar
+        document.addEventListener("click", (e) => {
+            const inp = document.getElementById("posCustSearch");
+            const dd = document.getElementById("posCustDropdown");
+            if (inp && dd && !inp.contains(e.target) && !dd.contains(e.target)) {
+                dd.classList.add("hidden");
+            }
+        });
+
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 document.getElementById("loginScreen").classList.add("hidden");
@@ -745,7 +822,10 @@
             });
             onSnapshot(collection(db, "members"), (s) => {
                 allMembers = s.docs.map(d => ({ id: d.id, ...d.data() }));
-                document.getElementById("posMemberSelect").innerHTML = `<option value="">-- Customer Baru / Umum --</option>` + allMembers.map(m => `<option value="${m.id}" data-name="${m.name}" data-phone="${m.phone}" data-stamps="${m.stamps || 0}">${m.name} (${m.phone}) • ${m.stamps || 0} stempel</option>`).join("");
+                renderAll();
+            });
+            onSnapshot(collection(db, "customers"), (s) => {
+                allCustomersDb = s.docs.map(d => ({ id: d.id, ...d.data() }));
                 renderAll();
             });
             onSnapshot(collection(db, "transactions"), (s) => {
@@ -758,6 +838,65 @@
                 renderAll();
             });
         }
+
+        // ==================== DROPDOWN SEARCH CUSTOMER & MEMBER DI KASIR ====================
+        window.openPosCustomerDropdown = () => {
+            window.renderPosCustomerDropdown();
+            document.getElementById("posCustDropdown").classList.remove("hidden");
+        };
+
+        window.renderPosCustomerDropdown = () => {
+            const q = (document.getElementById("posCustSearch").value || "").toLowerCase();
+            const dd = document.getElementById("posCustDropdown");
+            const allList = getAllCustomersMerged().filter(c =>
+                (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q)
+            );
+            let html = `<button type="button" onclick="selectPosCustomer('','','','',0)" class="w-full text-left px-3 py-2 hover:bg-cream-50 text-plum-600 font-semibold">+ Customer Baru / Kosongkan</button>`;
+            if (allList.length) {
+                html += allList.map(c => {
+                    const safeName = (c.name || "").replace(/'/g, "\\'");
+                    const safePhone = (c.phone || "").replace(/'/g, "\\'");
+                    return `<button type="button" onclick="selectPosCustomer('${c.memberId}','${safeName}','${safePhone}',${c.isMember},${c.stamps})" class="w-full text-left px-3 py-2 hover:bg-plum-50 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-bold text-plum-900 truncate">${c.name}</p>
+                            <p class="text-[10px] text-plum-500">${c.phone}</p>
+                        </div>
+                        ${c.isMember
+                            ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-plum-700 text-cream-50 text-[9px] font-bold">Member • ${c.stamps} stp</span>`
+                            : `<span class="shrink-0 px-1.5 py-0.5 rounded bg-cream-200 text-plum-800 text-[9px] font-semibold">Customer</span>`}
+                    </button>`;
+                }).join("");
+            } else {
+                html += `<p class="px-3 py-2 text-plum-500">Tidak ditemukan. Langsung ketik di kolom Nama & WA.</p>`;
+            }
+            dd.innerHTML = html;
+            dd.classList.remove("hidden");
+        };
+
+        window.selectPosCustomer = (memberId, name, phone, isMember, stamps) => {
+            document.getElementById("posSelectedMemberId").value = memberId || "";
+            document.getElementById("posCustSearch").value = name ? `${name} (${phone})` : "";
+            document.getElementById("posName").value = name || "";
+            document.getElementById("posPhone").value = phone || "";
+            document.getElementById("posCustDropdown").classList.add("hidden");
+
+            const badge = document.getElementById("posMemberDiscountBadge");
+            currentDiscountPct = 0;
+            if (isMember && memberId) {
+                const nextStamp = Number(stamps || 0) + 1;
+                const disc = getDiscountForStamp(nextStamp);
+                if (disc > 0) {
+                    currentDiscountPct = disc;
+                    badge.textContent = `🎉 Member! Stempel ke-${nextStamp} → Diskon ${disc}%!`;
+                } else {
+                    badge.textContent = `Member • Stempel berikutnya: ke-${nextStamp}`;
+                }
+                badge.classList.remove("hidden");
+            } else {
+                badge.classList.add("hidden");
+            }
+            window.recalcCartTotals();
+        };
 
         // ==================== NOTA DIGITAL (PNG DOWNLOAD & WA) ====================
         window.openReceiptModal = (id) => {
@@ -928,7 +1067,7 @@
 
         // ==================== KATALOG & KERANJANG MULTI-ITEM ====================
         window.renderPosCatalog = () => {
-            const q = (document.getElementById("posShoeSearch").value || "").toLowerCase();
+            const q = activeTab === "pos" ? getGlobalQuery() : "";
             const grid = document.getElementById("posCatalogGrid");
             const filtered = allShoes.filter(s => (s.name || "").toLowerCase().includes(q) || (s.category || "").toLowerCase().includes(q));
             if (!filtered.length) { grid.innerHTML = `<p class="col-span-full text-center text-xs text-plum-500 py-4">Sepatu tidak ditemukan.</p>`; return; }
@@ -1018,29 +1157,6 @@
                 </div>`).join("");
         };
 
-        window.fillMemberData = () => {
-            const opt = document.getElementById("posMemberSelect").selectedOptions[0];
-            const badge = document.getElementById("posMemberDiscountBadge");
-            currentDiscountPct = 0;
-            if (opt && opt.value) {
-                document.getElementById("posName").value = opt.dataset.name;
-                document.getElementById("posPhone").value = opt.dataset.phone;
-                const nextStamp = Number(opt.dataset.stamps || 0) + 1;
-                const disc = getDiscountForStamp(nextStamp);
-                if (disc > 0) {
-                    currentDiscountPct = disc;
-                    badge.textContent = `🎉 Stempel ke-${nextStamp} → Diskon ${disc}%!`;
-                    badge.classList.remove("hidden");
-                } else {
-                    badge.textContent = `Stempel berikutnya: ke-${nextStamp}`;
-                    badge.classList.remove("hidden");
-                }
-            } else {
-                badge.classList.add("hidden");
-            }
-            window.recalcCartTotals();
-        };
-
         window.recalcCartTotals = () => {
             const start = document.getElementById("posStartDate").value;
             const end = document.getElementById("posEndDate").value;
@@ -1079,7 +1195,9 @@
             e.preventDefault();
             if (!cart.length) { alert("Keranjang masih kosong! Tambahkan minimal 1 sepatu."); return; }
             const btn = document.getElementById("btnSavePos"); btn.disabled = true; btn.textContent = "Menyimpan...";
-            const memberId = document.getElementById("posMemberSelect").value;
+            const memberId = document.getElementById("posSelectedMemberId").value;
+            const customerName = document.getElementById("posName").value.trim();
+            const customerPhone = document.getElementById("posPhone").value.trim();
             const total = Number(document.getElementById("posTotal").value || 0);
             const paid = Number(document.getElementById("posPaid").value || 0);
             const payMethod = document.getElementById("posPayMethod").value;
@@ -1090,8 +1208,7 @@
             const totalQty = cart.reduce((a, b) => a + b.qty, 0);
 
             const payload = {
-                memberId, customerName: document.getElementById("posName").value.trim(),
-                customerPhone: document.getElementById("posPhone").value.trim(),
+                memberId, customerName, customerPhone,
                 items: cart.map(x => ({ ...x })),
                 shoeId: cart[0].shoeId, shoeName: cart.length === 1 ? cart[0].shoeName : `${cart[0].shoeName} (+${cart.length - 1} lainnya)`,
                 size: cart.length === 1 ? cart[0].size : `${totalQty} pcs`,
@@ -1107,6 +1224,16 @@
             };
             try {
                 const docRef = await addDoc(collection(db, "transactions"), payload);
+                // Otomatis simpan ke koleksi customers agar selalu tersedia di dropdown kasir
+                const custKey = customerPhone.replace(/\D/g, "");
+                if (custKey) {
+                    await setDoc(doc(db, "customers", custKey), {
+                        name: customerName,
+                        phone: customerPhone,
+                        lastDate: startDate,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                }
                 if (orderStatus === "Disewa") {
                     for (const item of cart) {
                         if (item.shoeId) await updateDoc(doc(db, "shoes", item.shoeId), { status: "Disewa" });
@@ -1114,6 +1241,8 @@
                 }
                 if (memberId) await updateDoc(doc(db, "members", memberId), { stamps: increment(1) });
                 document.getElementById("posForm").reset();
+                document.getElementById("posSelectedMemberId").value = "";
+                document.getElementById("posCustSearch").value = "";
                 document.getElementById("posMemberDiscountBadge").classList.add("hidden");
                 cart = []; currentDiscountPct = 0;
                 window.renderCart();
@@ -1495,7 +1624,7 @@
                 const s = allShoes.find(x => x.id === id);
                 document.getElementById("shoeModalTitle").textContent = "Edit Sepatu Katalog";
                 document.getElementById("smName").value = s.name || "";
-                document.getElementById("smCat").value = ["Boots", "Heels", "Mary Jane", "Pantofel"].includes(s.category) ? s.category : "Boots";
+                document.getElementById("smCat").value = ["Boots", "Heels", "Mary Jane", "Pantofel", "Sepatu Pria"].includes(s.category) ? s.category : "Boots";
                 document.getElementById("smPrice").value = s.price || 0;
                 document.getElementById("smStatus").value = s.status || "Tersedia";
                 document.getElementById("smDesc").value = s.description || "";
@@ -1599,14 +1728,28 @@
         };
 
         window.switchTab = (tab) => {
+            activeTab = tab;
             ["dashboard", "pos", "bookings", "customers", "members", "stock", "finance"].forEach(t => document.getElementById(`tab-${t}`).classList.add("hidden"));
             document.getElementById(`tab-${tab}`).classList.remove("hidden");
             document.querySelectorAll(".nav-tab").forEach(btn => {
-                btn.className = btn.dataset.tab === tab ? "nav-tab px-4 py-3 border-b-2 border-cream-50 text-cream-50 whitespace-nowrap" : "nav-tab px-4 py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap";
+                btn.className = btn.dataset.tab === tab ? "nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-cream-50 text-cream-50 whitespace-nowrap" : "nav-tab px-3.5 py-2.5 md:py-3 border-b-2 border-transparent text-plum-200 hover:text-white whitespace-nowrap";
             });
+            const placeholders = {
+                dashboard: "Cari...",
+                pos: "Cari sepatu di kasir...",
+                bookings: "Cari nama, WA, sepatu...",
+                customers: "Cari customer / WA...",
+                members: "Cari member / WA...",
+                stock: "Cari sepatu / kategori...",
+                finance: "Cari..."
+            };
+            const inp = document.getElementById("globalSearchInput");
+            if (inp) inp.placeholder = placeholders[tab] || "Cari...";
+            window.handleGlobalSearch();
         };
+
         window.setBookingFilter = (f) => { bookingFilter = f; document.querySelectorAll(".bf-btn").forEach(btn => { btn.className = btn.dataset.bf === f ? "bf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50" : "bf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800"; }); window.renderBookings(); };
-        window.setStockFilter = (f) => { stockFilter = f; document.querySelectorAll(".sf-btn").forEach(btn => { btn.className = btn.dataset.sf === f ? "sf-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50" : "sf-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800"; }); window.renderStock(); };
+        window.setStockCatFilter = (c) => { stockCatFilter = c; document.querySelectorAll(".sc-btn").forEach(btn => { btn.className = btn.dataset.sc === c ? "sc-btn px-3 py-1.5 rounded-full bg-plum-700 text-cream-50" : "sc-btn px-3 py-1.5 rounded-full bg-cream-200 text-plum-800"; }); window.renderStock(); };
         window.toggleNotifModal = () => document.getElementById("notifModal").classList.toggle("hidden");
         window.requestBrowserNotif = () => { if ("Notification" in window) Notification.requestPermission().then(p => alert(p === "granted" ? "Notifikasi browser aktif!" : "Izin ditolak.")); };
 
@@ -1765,7 +1908,7 @@
 
         window.renderBookings = () => {
             const el = document.getElementById("bookingsList");
-            const q = (document.getElementById("bookingSearch")?.value || "").toLowerCase();
+            const q = activeTab === "bookings" ? getGlobalQuery() : "";
             const monthVal = document.getElementById("bookingMonthFilter")?.value || "Semua";
 
             const list = allTransactions.filter(t => {
@@ -1810,37 +1953,28 @@
         };
 
         window.renderCustomers = () => {
-            const q = (document.getElementById("custSearch").value || "").toLowerCase();
-            const map = {};
-            allTransactions.forEach(t => {
-                const key = (t.customerPhone || "").replace(/\D/g, "");
-                if (!key) return;
-                if (!map[key]) map[key] = { name: t.customerName, phone: t.customerPhone, count: 0, lastDate: t.startDate || "" };
-                map[key].count++;
-                if ((t.startDate || "") > map[key].lastDate) map[key].lastDate = t.startDate;
-            });
-            const list = Object.values(map).filter(c => (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q));
+            const q = activeTab === "customers" ? getGlobalQuery() : "";
+            const list = getAllCustomersMerged().filter(c => (c.name || "").toLowerCase().includes(q) || (c.phone || "").includes(q));
             const el = document.getElementById("customersList");
             if (!list.length) { el.innerHTML = `<div class="col-span-full text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Belum ada data customer.</div>`; return; }
             el.innerHTML = list.map(c => {
                 const safeName = (c.name || "").replace(/'/g, "\\'");
-                const isMember = allMembers.some(m => (m.phone || "").replace(/\D/g, "") === (c.phone || "").replace(/\D/g, ""));
                 return `
                 <div class="bg-[#FBF9F6] rounded-2xl p-4 border border-cream-200 shadow-sm flex items-center justify-between gap-3">
                     <div>
-                        <p class="font-bold text-sm text-plum-900">${c.name} ${isMember ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-plum-100 text-plum-800 text-[9px] font-bold">Member</span>' : ''}</p>
-                        <p class="text-xs text-plum-600">${c.phone} • Sewa <strong>${c.count}x</strong> • Terakhir: ${c.lastDate}</p>
+                        <p class="font-bold text-sm text-plum-900">${c.name} ${c.isMember ? '<span class="ml-1 px-2 py-0.5 rounded-full bg-plum-100 text-plum-800 text-[9px] font-bold">Member</span>' : ''}</p>
+                        <p class="text-xs text-plum-600">${c.phone} • Sewa <strong>${c.count}x</strong>${c.lastDate ? ` • Terakhir: ${c.lastDate}` : ''}</p>
                     </div>
                     <div class="flex flex-wrap gap-1.5 shrink-0">
                         <button onclick="sendWaRemind('${c.phone}','${safeName}','','','',0,'promo')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">WA Promo</button>
-                        ${!isMember ? `<button onclick="promoteToMember('${safeName}','${c.phone}')" class="px-3 py-1.5 rounded-lg bg-plum-700 text-cream-50 text-xs font-semibold">+ Member</button>` : ''}
+                        ${!c.isMember ? `<button onclick="promoteToMember('${safeName}','${c.phone}')" class="px-3 py-1.5 rounded-lg bg-plum-700 text-cream-50 text-xs font-semibold">+ Member</button>` : ''}
                     </div>
                 </div>`;
             }).join("");
         };
 
         window.renderMembers = () => {
-            const q = (document.getElementById("memberSearch").value || "").toLowerCase();
+            const q = activeTab === "members" ? getGlobalQuery() : "";
             const list = allMembers.filter(m => (m.name || "").toLowerCase().includes(q) || (m.phone || "").includes(q));
             const el = document.getElementById("membersList");
             if (!list.length) { el.innerHTML = `<div class="col-span-full text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Belum ada data member.</div>`; return; }
@@ -1865,14 +1999,21 @@
         };
 
         window.renderStock = () => {
-            const q = (document.getElementById("stockSearch").value || "").toLowerCase();
+            const q = activeTab === "stock" ? getGlobalQuery() : "";
+            const statusVal = document.getElementById("stockStatusFilter")?.value || "Semua";
+            const varVal = document.getElementById("stockVarFilter")?.value || "Semua";
             const el = document.getElementById("stockList");
+
             const list = allShoes.filter(s => {
-                const matchStatus = stockFilter === "Semua" ? true : (s.status || "Tersedia") === stockFilter;
-                const vars = Array.isArray(s.variations) ? s.variations.join(" ").toLowerCase() : (s.gender || "").toLowerCase();
-                const matchQ = (s.name || "").toLowerCase().includes(q) || (s.category || "").toLowerCase().includes(q) || vars.includes(q);
-                return matchStatus && matchQ;
+                const matchCat = stockCatFilter === "Semua" ? true : (s.category || "") === stockCatFilter;
+                const matchStatus = statusVal === "Semua" ? true : (s.status || "Tersedia") === statusVal;
+                const varsArr = Array.isArray(s.variations) ? s.variations : (s.gender ? s.gender.split(",").map(x => x.trim()) : []);
+                const matchVar = varVal === "Semua" ? true : varsArr.includes(varVal);
+                const varsStr = varsArr.join(" ").toLowerCase();
+                const matchQ = !q || (s.name || "").toLowerCase().includes(q) || (s.category || "").toLowerCase().includes(q) || varsStr.includes(q);
+                return matchCat && matchStatus && matchVar && matchQ;
             });
+
             if (!list.length) { el.innerHTML = `<div class="col-span-full text-center py-10 bg-[#FBF9F6] rounded-2xl border border-cream-200 text-sm text-plum-500">Tidak ada sepatu pada filter ini.</div>`; return; }
             const statuses = ["Tersedia", "Disewa", "Harus Dibersihkan", "Sedang Dibersihkan", "Rusak", "Hilang"];
             el.innerHTML = list.map(s => {
