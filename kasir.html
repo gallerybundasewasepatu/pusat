@@ -181,17 +181,16 @@
                 </div>
             </section>
 
-            <!-- TAB 2: KASIR POS & BOOKING (TAMPILAN 2 KOLOM SESUAI REFERENSI) -->
+            <!-- TAB 2: KASIR POS & BOOKING -->
             <section id="tab-pos" class="hidden">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <!-- KOLOM KIRI: Pilih Produk ke Keranjang -->
+                    <!-- KOLOM KIRI: Pilih Produk -->
                     <div class="lg:col-span-7 xl:col-span-8 bg-[#FBF9F6] rounded-2xl p-4 sm:p-5 border border-cream-200 shadow-sm space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                             <h2 class="font-serif text-lg sm:text-xl font-bold text-plum-900">Pilih Sepatu / Aksesoris</h2>
                             <input type="text" id="posLocalSearch" oninput="renderPosCatalog()" placeholder="Cari nama sepatu..." class="w-full sm:w-56 px-3.5 py-1.5 rounded-full bg-white border border-cream-300 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
                         </div>
 
-                        <!-- Filter Kategori Pill -->
                         <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
                             <button type="button" onclick="setPosCatFilter('Semua')" data-pc="Semua" class="pc-btn px-3 py-1 rounded-full bg-plum-900 text-cream-50">Semua</button>
                             <button type="button" onclick="setPosCatFilter('Boots')" data-pc="Boots" class="pc-btn px-3 py-1 rounded-full bg-cream-200 text-plum-800">Boots</button>
@@ -202,11 +201,10 @@
                             <button type="button" onclick="setPosCatFilter('Aksesoris')" data-pc="Aksesoris" class="pc-btn px-3 py-1 rounded-full bg-cream-200 text-plum-800">Aksesoris</button>
                         </div>
 
-                        <!-- Grid Kartu Produk -->
                         <div id="posCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[68vh] overflow-y-auto pr-1"></div>
                     </div>
 
-                    <!-- KOLOM KANAN: Keranjang Transaksi & Diskon -->
+                    <!-- KOLOM KANAN: Keranjang Transaksi + Diskon + Charge -->
                     <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl p-4 sm:p-5 border border-cream-200 shadow-md lg:sticky lg:top-[122px]">
                         <div class="flex items-center justify-between pb-3 mb-3 border-b border-cream-200">
                             <h3 class="font-serif text-lg font-bold text-plum-900">Keranjang Transaksi</h3>
@@ -217,14 +215,13 @@
                         </div>
 
                         <form id="posForm" onsubmit="saveTransaction(event)" class="space-y-3.5 text-xs">
-                            <!-- List Item Keranjang -->
-                            <div id="posCartList" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                            <div id="posCartList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
                                 <p class="text-[11px] text-plum-500 py-4 text-center bg-cream-50 rounded-xl border border-dashed border-cream-300">Keranjang kosong. Klik <strong>+ Tambah</strong> pada sepatu di sebelah kiri.</p>
                             </div>
 
                             <div id="conflictWarningBox" class="hidden rounded-xl p-2.5 text-[11px] border space-y-1"></div>
 
-                            <!-- Data Customer & Cek Member -->
+                            <!-- Customer & Member -->
                             <div class="space-y-2 pt-2 border-t border-cream-200">
                                 <div class="relative">
                                     <input type="text" id="posCustSearch" oninput="renderPosCustomerDropdown()" onfocus="openPosCustomerDropdown()" autocomplete="off" placeholder="Cari customer / member tersimpan..." class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200 text-xs focus:outline-none focus:ring-2 focus:ring-plum-300">
@@ -267,7 +264,7 @@
                             </div>
                             <input type="text" id="posGuarantee" placeholder="Jaminan (cth: KTP Asli / Deposit)" class="w-full px-3 py-1.5 rounded-xl bg-cream-50 border border-cream-200 text-xs">
 
-                            <!-- Ringkasan Harga + DISKON MANUAL (Rp / %) -->
+                            <!-- Ringkasan Harga + DISKON + CHARGE -->
                             <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 space-y-2">
                                 <div class="flex justify-between text-[11px] text-plum-600">
                                     <span>Durasi Sewa</span>
@@ -277,9 +274,11 @@
                                     <span>Subtotal</span>
                                     <strong id="posSubtotalLabel">Rp 0</strong>
                                 </div>
+
+                                <!-- Diskon -->
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-1">
-                                        <span class="text-[11px] font-semibold text-plum-700">Diskon</span>
+                                        <span class="text-[11px] font-semibold text-emerald-800">Diskon</span>
                                         <select id="posDiscType" onchange="recalcCartTotals()" class="px-1.5 py-0.5 rounded bg-white border border-cream-300 text-[10px] font-bold">
                                             <option value="rp">Rp</option>
                                             <option value="pct">%</option>
@@ -288,6 +287,24 @@
                                     <input type="number" id="posDiscInput" min="0" value="0" oninput="recalcCartTotals()" class="w-28 px-2 py-1 rounded-lg bg-white border border-cream-300 text-right font-semibold text-xs">
                                 </div>
                                 <input type="text" id="posDiscNote" placeholder="Ket. diskon (opsional, cth: Diskon Bunda)" class="w-full px-2.5 py-1 rounded-lg bg-white border border-cream-200 text-[10px]">
+
+                                <!-- Charge / Biaya Tambahan -->
+                                <div class="pt-1.5 border-t border-cream-200 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-1">
+                                            <span class="text-[11px] font-semibold text-rose-800">Charge</span>
+                                            <select id="posChargeType" onchange="recalcCartTotals()" class="px-1.5 py-0.5 rounded bg-white border border-cream-300 text-[10px] font-bold">
+                                                <option value="">Tidak Ada</option>
+                                                <option value="Tambah Hari">Tambah Hari</option>
+                                                <option value="Kerusakan">Kerusakan</option>
+                                                <option value="Kehilangan">Kehilangan</option>
+                                            </select>
+                                        </div>
+                                        <input type="number" id="posChargeInput" min="0" value="0" oninput="recalcCartTotals()" class="w-28 px-2 py-1 rounded-lg bg-white border border-cream-300 text-right font-semibold text-xs">
+                                    </div>
+                                    <input type="text" id="posChargeNote" placeholder="Ket. charge (opsional, cth: telat 1 hari / sol lecet)" class="w-full px-2.5 py-1 rounded-lg bg-white border border-cream-200 text-[10px]">
+                                </div>
+
                                 <div class="flex justify-between items-center pt-2 border-t border-cream-300">
                                     <span class="font-bold text-sm text-plum-900">Total Bayar</span>
                                     <input type="number" id="posTotal" required min="0" oninput="calcRemaining()" class="w-32 px-2 py-1 rounded-lg bg-plum-50 border border-plum-300 text-right font-bold text-sm text-plum-900">
@@ -310,7 +327,7 @@
                 </div>
             </section>
 
-            <!-- TAB 3: LIST JADWAL & BOOKING (TABEL RAPI SESUAI REFERENSI) -->
+            <!-- TAB 3: LIST JADWAL & BOOKING -->
             <section id="tab-bookings" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -318,8 +335,13 @@
                         <p class="text-xs text-plum-600">Kelola status sewa, pelunasan, nota PDF A6/A5, dan pengingat WhatsApp customer.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-                        <button onclick="exportTransactionsCsv()" class="px-3 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white">Export CSV</button>
-                        <button onclick="printReport('transactions')" class="px-3 py-1.5 rounded-full bg-rose-700 hover:bg-rose-800 text-white">Save PDF</button>
+                        <select id="bookingPdfPeriod" class="px-2.5 py-1.5 rounded-full bg-white border border-cream-300 text-xs font-semibold text-plum-900">
+                            <option value="bulanan">PDF Bulanan</option>
+                            <option value="harian">PDF Harian</option>
+                        </select>
+                        <input type="date" id="bookingPdfDate" class="px-2.5 py-1 rounded-full bg-white border border-cream-300 text-xs font-semibold text-plum-900">
+                        <button onclick="printBookingsPdfTable()" class="px-3 py-1.5 rounded-full bg-rose-700 hover:bg-rose-800 text-white">Save PDF</button>
+                        <button onclick="exportTransactionsCsv()" class="px-3 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white">CSV</button>
                     </div>
                 </div>
 
@@ -339,12 +361,12 @@
 
                 <!-- Tabel Jadwal Rapi -->
                 <div class="bg-[#FBF9F6] rounded-2xl border border-cream-200 shadow-sm overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[820px]">
+                    <table class="w-full text-left border-collapse min-w-[860px]">
                         <thead class="bg-cream-100 border-b border-cream-200 text-[10px] font-bold uppercase tracking-wider text-plum-700">
                             <tr>
                                 <th class="px-4 py-3">Kode Nota</th>
                                 <th class="px-4 py-3">Customer</th>
-                                <th class="px-4 py-3">Tanggal Sewa</th>
+                                <th class="px-4 py-3">Tgl Input / Sewa</th>
                                 <th class="px-4 py-3">Item Pesanan</th>
                                 <th class="px-4 py-3">Total &amp; Bayar</th>
                                 <th class="px-4 py-3">Status</th>
@@ -356,7 +378,7 @@
                 </div>
             </section>
 
-            <!-- TAB 4: KALENDER RINGKAS (2 KOLOM SESUAI REFERENSI) -->
+            <!-- TAB 4: KALENDER RINGKAS -->
             <section id="tab-calendar" class="hidden space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -372,7 +394,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <!-- Grid Kalender Ringkas -->
                     <div class="lg:col-span-8 bg-[#FBF9F6] rounded-2xl p-4 border border-cream-200 shadow-sm space-y-2">
                         <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-plum-600 uppercase">
                             <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
@@ -380,7 +401,6 @@
                         <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
                     </div>
 
-                    <!-- Panel Detail Tanggal di Samping -->
                     <div class="lg:col-span-4 bg-white rounded-2xl p-4 sm:p-5 border border-cream-200 shadow-sm space-y-3">
                         <div class="flex items-center justify-between border-b border-cream-200 pb-2.5">
                             <div>
@@ -425,7 +445,7 @@
                         </div>
                         <div class="flex flex-wrap gap-2">
                             <button onclick="exportStockCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Export Excel</button>
-                            <button onclick="printReport('stock')" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> Save PDF</button>
+                            <button onclick="printStockPdfTable()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> Save PDF</button>
                             <button onclick="openShoeModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-plum-700 hover:bg-plum-800 text-cream-50 text-xs font-semibold shadow-sm"><i data-lucide="plus" class="w-4 h-4"></i> Tambah Produk</button>
                         </div>
                     </div>
@@ -509,7 +529,7 @@
         </main>
     </div>
 
-    <!-- MODAL NOTA DIGITAL (TEMPLATE A6 / A5) -->
+    <!-- MODAL NOTA DIGITAL (TEMPLATE A6 / A5 + FOTO PRODUK) -->
     <div id="receiptModal" class="fixed inset-0 z-50 hidden bg-plum-900/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4 my-auto">
             <div class="flex items-center justify-between">
@@ -525,7 +545,7 @@
         </div>
     </div>
 
-    <!-- MODAL DETAIL & EDIT BOOKING -->
+    <!-- MODAL DETAIL BOOKING (TANGGAL INPUT + FOTO PRODUK) -->
     <div id="bookingDetailModal" class="fixed inset-0 z-50 hidden bg-plum-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-[#FBF9F6] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cream-200 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between pb-3 mb-3 border-b border-cream-200">
@@ -552,9 +572,9 @@
         </div>
     </div>
 
-    <!-- MODAL TAMBAH / EDIT SEPATU -->
+    <!-- MODAL TAMBAH / EDIT SEPATU (STATUS PER SIZE) -->
     <div id="shoeModal" class="fixed inset-0 z-50 hidden bg-plum-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-[#FBF9F6] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-cream-200 my-auto max-h-[92vh] overflow-y-auto">
+        <div class="bg-[#FBF9F6] rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-cream-200 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <h3 id="shoeModalTitle" class="font-serif text-lg font-bold text-plum-900">Tambah Produk Baru</h3>
                 <button onclick="closeShoeModal()" class="p-1.5 rounded-full hover:bg-plum-100"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -577,9 +597,12 @@
                         <label class="cursor-pointer"><input type="checkbox" value="Close Toe" class="var-cb hidden peer"><span class="inline-block px-3 py-1 rounded-full border border-cream-300 bg-white text-plum-700 peer-checked:bg-plum-700 peer-checked:text-cream-50 font-semibold">Close Toe</span></label>
                     </div>
                 </div>
-                <div><label class="block text-xs font-semibold text-plum-800 mb-1">Status Kondisi</label><select id="smStatus" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200"><option value="Tersedia">Tersedia</option><option value="Disewa">Disewa</option><option value="Harus Dibersihkan">Harus Dibersihkan</option><option value="Sedang Dibersihkan">Sedang Dibersihkan</option><option value="Rusak">Rusak</option><option value="Hilang">Hilang</option></select></div>
+                <div><label class="block text-xs font-semibold text-plum-800 mb-1">Status Kondisi Utama</label><select id="smStatus" class="w-full px-3 py-2 rounded-xl bg-cream-50 border border-cream-200"><option value="Tersedia">Tersedia</option><option value="Disewa">Disewa</option><option value="Harus Dibersihkan">Harus Dibersihkan</option><option value="Sedang Dibersihkan">Sedang Dibersihkan</option><option value="Rusak">Rusak</option><option value="Hilang">Hilang</option></select></div>
                 <div class="p-3 rounded-2xl bg-cream-50 border border-cream-200 space-y-2">
-                    <div class="flex items-center justify-between"><label class="text-xs font-semibold text-plum-800">Stok per Ukuran *</label><button type="button" onclick="addSizeRow()" class="text-[11px] font-bold text-plum-700 hover:underline">+ Tambah Ukuran</button></div>
+                    <div class="flex items-center justify-between"><label class="text-xs font-semibold text-plum-800">Stok &amp; Status per Ukuran *</label><button type="button" onclick="addSizeRow()" class="text-[11px] font-bold text-plum-700 hover:underline">+ Tambah Ukuran</button></div>
+                    <div class="grid grid-cols-12 gap-1.5 text-[9px] font-bold uppercase text-plum-500 px-0.5">
+                        <span class="col-span-3">Size</span><span class="col-span-2">CM</span><span class="col-span-2">Qty</span><span class="col-span-4">Status Size</span><span class="col-span-1"></span>
+                    </div>
                     <div id="sizeRowsContainer" class="space-y-2"></div>
                 </div>
                 <div class="p-3 rounded-2xl bg-cream-50 border border-cream-200 space-y-2.5">
@@ -660,6 +683,7 @@
 
         document.getElementById("financeMonth").value = todayStr.slice(0, 7);
         document.getElementById("dailyDate").value = todayStr;
+        document.getElementById("bookingPdfDate").value = todayStr;
         document.getElementById("posStartDate").value = todayStr;
         document.getElementById("posEndDate").value = tomorrowStr;
         lucide.createIcons();
@@ -674,6 +698,11 @@
             return `${monthNames[Number(m) - 1] || m} ${y}`;
         };
         const getShoeImages = (s) => Array.isArray(s.images) && s.images.length ? s.images : (s.image ? [s.image] : ["https://placehold.co/300x300/EAE4EF/3E2F4C?text=GB"]);
+        const getItemImage = (item) => {
+            if (item && item.image) return item.image;
+            const ref = allShoes.find(s => s.id === item?.shoeId);
+            return ref ? getShoeImages(ref)[0] : "https://placehold.co/80x80/EAE4EF/3E2F4C?text=GB";
+        };
         const rentalDays = (a, b) => { if (!a || !b) return 1; const d = Math.round((new Date(b) - new Date(a)) / 86400000); return d < 1 ? 1 : d; };
         const getDiscountForStamp = (nextStamp) => nextStamp === 10 ? 50 : nextStamp === 7 ? 10 : nextStamp === 4 ? 5 : 0;
         const getTxItems = (t) => Array.isArray(t.items) && t.items.length ? t.items : [{ shoeId: t.shoeId || "", shoeName: t.shoeName || "-", image: "", size: t.size || "-", qty: 1, price: t.total || 0, note: "" }];
@@ -753,7 +782,7 @@
             onSnapshot(collection(db, "expenses"), (s) => { allExpenses = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || "")); renderAll(); });
         }
 
-        // ==================== KASIR POS 2 KOLOM & DISKON ====================
+        // ==================== KASIR POS + DISKON + CHARGE ====================
         window.setPosCatFilter = (c) => {
             posCatFilter = c;
             document.querySelectorAll(".pc-btn").forEach(btn => btn.className = btn.dataset.pc === c ? "pc-btn px-3 py-1 rounded-full bg-plum-900 text-cream-50" : "pc-btn px-3 py-1 rounded-full bg-cream-200 text-plum-800");
@@ -798,18 +827,8 @@
             window.recalcCartTotals();
         };
 
-        window.updateCartItemQty = (idx, delta) => {
-            if (!cart[idx]) return;
-            cart[idx].qty += delta;
-            if (cart[idx].qty <= 0) cart.splice(idx, 1);
-            window.renderPosCatalog();
-            window.recalcCartTotals();
-        };
-
-        window.updateCartItemSize = (idx, newSize) => {
-            if (cart[idx]) cart[idx].size = newSize;
-        };
-
+        window.updateCartItemQty = (idx, delta) => { if (!cart[idx]) return; cart[idx].qty += delta; if (cart[idx].qty <= 0) cart.splice(idx, 1); window.renderPosCatalog(); window.recalcCartTotals(); };
+        window.updateCartItemSize = (idx, newSize) => { if (cart[idx]) cart[idx].size = newSize; };
         window.removeCartItem = (idx) => { cart.splice(idx, 1); window.renderPosCatalog(); window.recalcCartTotals(); };
         window.clearCart = () => { cart = []; window.renderPosCatalog(); window.recalcCartTotals(); };
 
@@ -820,22 +839,23 @@
             if (!cart.length) { el.innerHTML = `<p class="text-[11px] text-plum-500 py-4 text-center bg-cream-50 rounded-xl border border-dashed border-cream-300">Keranjang kosong. Klik <strong>+ Tambah</strong> pada sepatu di sebelah kiri.</p>`; return; }
             el.innerHTML = cart.map((item, i) => {
                 const sRef = allShoes.find(s => s.id === item.shoeId);
-                const opts = sRef && Array.isArray(sRef.sizes) && sRef.sizes.length ? sRef.sizes.map(z => `<option value="${z.size}" ${String(z.size) === String(item.size) ? 'selected' : ''}>Sz ${z.size}</option>`).join("") : `<option value="${item.size}">${item.size}</option>`;
+                const opts = sRef && Array.isArray(sRef.sizes) && sRef.sizes.length ? sRef.sizes.map(z => `<option value="${z.size}" ${String(z.size) === String(item.size) ? 'selected' : ''}>Sz ${z.size}${z.status ? ' (' + z.status + ')' : ''}</option>`).join("") : `<option value="${item.size}">${item.size}</option>`;
                 return `
-                <div class="p-2.5 rounded-xl bg-cream-50 border border-cream-200 space-y-1.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
+                <div class="p-2.5 rounded-xl bg-cream-50 border border-cream-200 flex gap-2 items-start">
+                    <img src="${item.image}" class="w-10 h-10 rounded-lg object-cover bg-cream-100 shrink-0">
+                    <div class="flex-1 min-w-0 space-y-1">
+                        <div class="flex items-start justify-between gap-1">
                             <p class="text-xs font-bold text-plum-900 truncate">${item.shoeName}</p>
-                            <p class="text-[10px] text-plum-600">${rp(item.price)} × ${item.qty} × ${days} hr = <strong>${rp(item.price * item.qty * days)}</strong></p>
+                            <button type="button" onclick="removeCartItem(${i})" class="text-rose-600 font-bold text-xs">×</button>
                         </div>
-                        <button type="button" onclick="removeCartItem(${i})" class="text-rose-600 hover:text-rose-800 font-bold text-xs">×</button>
-                    </div>
-                    <div class="flex items-center justify-between gap-2">
-                        <select onchange="updateCartItemSize(${i}, this.value)" class="px-2 py-1 rounded-lg bg-white border border-cream-300 text-[10px] font-semibold">${opts}</select>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="updateCartItemQty(${i}, -1)" class="w-6 h-6 rounded-full bg-white border border-cream-300 font-bold text-xs">-</button>
-                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
-                            <button type="button" onclick="updateCartItemQty(${i}, 1)" class="w-6 h-6 rounded-full bg-plum-900 text-cream-50 font-bold text-xs">+</button>
+                        <p class="text-[10px] text-plum-600">${rp(item.price)} × ${item.qty} × ${days} hr = <strong>${rp(item.price * item.qty * days)}</strong></p>
+                        <div class="flex items-center justify-between gap-2">
+                            <select onchange="updateCartItemSize(${i}, this.value)" class="px-1.5 py-0.5 rounded bg-white border border-cream-300 text-[10px] font-semibold">${opts}</select>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="updateCartItemQty(${i}, -1)" class="w-5 h-5 rounded-full bg-white border border-cream-300 font-bold text-[10px]">-</button>
+                                <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                                <button type="button" onclick="updateCartItemQty(${i}, 1)" class="w-5 h-5 rounded-full bg-plum-900 text-cream-50 font-bold text-[10px]">+</button>
+                            </div>
                         </div>
                     </div>
                 </div>`;
@@ -849,7 +869,8 @@
             const discType = document.getElementById("posDiscType").value;
             const discVal = Math.max(0, Number(document.getElementById("posDiscInput").value || 0));
             const discAmount = discType === "pct" ? Math.round(subtotal * (Math.min(100, discVal) / 100)) : Math.min(subtotal, discVal);
-            const finalTotal = Math.max(0, subtotal - discAmount);
+            const chargeVal = Math.max(0, Number(document.getElementById("posChargeInput").value || 0));
+            const finalTotal = Math.max(0, subtotal - discAmount + chargeVal);
 
             document.getElementById("posDaysLabel").textContent = `${days} hari`;
             document.getElementById("posSubtotalLabel").textContent = rp(subtotal);
@@ -930,9 +951,14 @@
             const endDate = document.getElementById("posEndDate").value;
             const days = rentalDays(startDate, endDate);
             const subtotal = cart.reduce((a, b) => a + (b.price * b.qty * days), 0);
-            const total = Number(document.getElementById("posTotal").value || 0);
-            const discountAmount = Math.max(0, subtotal - total);
+            const discType = document.getElementById("posDiscType").value;
+            const discVal = Math.max(0, Number(document.getElementById("posDiscInput").value || 0));
+            const discountAmount = discType === "pct" ? Math.round(subtotal * (Math.min(100, discVal) / 100)) : Math.min(subtotal, discVal);
             const discountNote = document.getElementById("posDiscNote").value.trim();
+            const chargeType = document.getElementById("posChargeType").value;
+            const chargeAmount = Math.max(0, Number(document.getElementById("posChargeInput").value || 0));
+            const chargeNote = document.getElementById("posChargeNote").value.trim();
+            const total = Number(document.getElementById("posTotal").value || 0);
             const paid = Number(document.getElementById("posPaid").value || 0);
             const payMethod = document.getElementById("posPayMethod").value;
             const orderStatus = document.getElementById("posOrderStatus").value;
@@ -947,6 +973,7 @@
                 guarantee: document.getElementById("posGuarantee").value.trim(),
                 bookingDate: todayStr, startDate, endDate, days,
                 subtotal, discountAmount, discountNote, discountPct: memberDiscountPct,
+                chargeType, chargeAmount, chargeNote,
                 total, paid, remaining: Math.max(0, total - paid),
                 payMethod, payStatus: paid >= total ? "Lunas" : "DP",
                 payments: paid > 0 ? [{ date: todayStr, amount: paid, method: payMethod, label: paid >= total ? "Lunas" : "DP" }] : [],
@@ -962,6 +989,7 @@
                 document.getElementById("posSelectedMemberId").value = "";
                 document.getElementById("posMemberDiscountBadge").classList.add("hidden");
                 document.getElementById("posDiscInput").value = 0;
+                document.getElementById("posChargeInput").value = 0;
                 cart = []; memberDiscountPct = 0;
                 document.getElementById("posStartDate").value = todayStr;
                 document.getElementById("posEndDate").value = tomorrowStr;
@@ -972,14 +1000,15 @@
             finally { btn.disabled = false; btn.textContent = "Simpan Transaksi & Buat Nota A6"; }
         };
 
-        // ==================== NOTA DIGITAL A6 / A5 ====================
+        // ==================== NOTA DIGITAL A6 / A5 (FOTO + DISKON + CHARGE) ====================
         window.openReceiptModal = (id) => {
             const t = allTransactions.find(x => x.id === id); if (!t) return;
             activeReceiptTx = t;
             const items = getTxItems(t);
             const days = t.days || rentalDays(t.startDate, t.endDate);
             const subtotal = Number(t.subtotal || items.reduce((a, i) => a + Number(i.price || 0) * Number(i.qty || 1) * days, 0));
-            const discAmt = Number(t.discountAmount !== undefined ? t.discountAmount : Math.max(0, subtotal - Number(t.total || 0)));
+            const discAmt = Number(t.discountAmount || 0);
+            const chgAmt = Number(t.chargeAmount || 0);
             const inputDate = t.bookingDate || todayStr;
             const invNo = "GB-" + (t.id || "0000").slice(-6).toUpperCase();
 
@@ -988,19 +1017,26 @@
                     <img src="logo.jpg" onerror="this.style.display='none'" alt="Gallery Bunda" class="w-16 h-16 mx-auto object-contain rounded-lg">
                     <h4 class="font-serif text-base font-bold text-plum-900">Gallery Bunda Sewa Sepatu</h4>
                     <p class="text-[10px] text-plum-500">WA: 0877-5397-9707 • IG: @gallery_bunda81</p>
-                    <p class="text-[10px] text-plum-600 pt-0.5">No: <strong>${invNo}</strong> • Tgl: ${inputDate}</p>
+                    <p class="text-[10px] text-plum-600 pt-0.5">No: <strong>${invNo}</strong> • Input: ${inputDate}</p>
                 </div>
                 <div class="text-[11px] space-y-1 border-b border-plum-200 pb-2.5">
                     <div class="flex justify-between"><span class="text-plum-500">Penyewa</span><strong>${t.customerName} (${t.customerPhone})</strong></div>
                     <div class="flex justify-between"><span class="text-plum-500">Sewa</span><span><strong>${t.startDate}</strong> s/d <strong>${t.endDate}</strong> (${days} hr)</span></div>
                     ${t.guarantee ? `<div class="flex justify-between"><span class="text-plum-500">Jaminan</span><span>${t.guarantee}</span></div>` : ''}
                 </div>
-                <div class="space-y-1.5 border-b border-plum-200 pb-2.5">
-                    ${items.map(i => `<div class="flex justify-between text-[11px] gap-2"><div><p class="font-semibold">${i.shoeName}</p><p class="text-[9px] text-plum-500">Sz ${i.size || '-'} • ${i.qty || 1} pcs</p></div><span class="font-semibold">${rp(Number(i.price || 0) * Number(i.qty || 1) * days)}</span></div>`).join("")}
+                <div class="space-y-2 border-b border-plum-200 pb-2.5">
+                    ${items.map(i => `<div class="flex items-center justify-between text-[11px] gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <img src="${getItemImage(i)}" class="w-9 h-9 rounded-md object-cover bg-cream-100 shrink-0">
+                            <div class="min-w-0"><p class="font-semibold truncate">${i.shoeName}</p><p class="text-[9px] text-plum-500">Sz ${i.size || '-'} • ${i.qty || 1} pcs</p></div>
+                        </div>
+                        <span class="font-semibold shrink-0">${rp(Number(i.price || 0) * Number(i.qty || 1) * days)}</span>
+                    </div>`).join("")}
                 </div>
                 <div class="text-[11px] space-y-1">
                     <div class="flex justify-between text-plum-600"><span>Subtotal</span><span>${rp(subtotal)}</span></div>
                     ${discAmt > 0 ? `<div class="flex justify-between text-emerald-700 font-semibold"><span>Diskon${t.discountNote ? ' (' + t.discountNote + ')' : ''}</span><span>- ${rp(discAmt)}</span></div>` : ''}
+                    ${chgAmt > 0 ? `<div class="flex justify-between text-rose-700 font-semibold"><span>Charge: ${t.chargeType || 'Tambahan'}${t.chargeNote ? ' (' + t.chargeNote + ')' : ''}</span><span>+ ${rp(chgAmt)}</span></div>` : ''}
                     <div class="flex justify-between text-xs font-bold text-plum-900 pt-1 border-t border-plum-200"><span>Total Bayar</span><span>${rp(t.total)}</span></div>
                     <div class="flex justify-between"><span class="text-plum-600">Dibayar (${t.payMethod || '-'})</span><strong class="text-emerald-700">${rp(t.paid)}</strong></div>
                     <div class="flex justify-between"><span class="text-plum-600">Sisa</span><strong class="${t.remaining > 0 ? 'text-rose-700' : 'text-plum-700'}">${rp(t.remaining)}</strong></div>
@@ -1020,7 +1056,7 @@
             w.document.write(`<!DOCTYPE html><html><head><title>Nota-${size}-${activeReceiptTx.customerName}</title>
                 <script src="https://cdn.tailwindcss.com"><\/script>
                 <style>${pageCss} body{background:#fff;margin:0;padding:0;font-family:Inter,Arial,sans-serif} .nota{width:100%;background:#F9F6F2;border:1.5px dashed #BBAAC9;border-radius:12px;padding:12px;color:#2E2239}</style>
-            </head><body><div class="nota">${areaHtml}</div><script>setTimeout(()=>window.print(),350);<\/script></body></html>`);
+            </head><body><div class="nota">${areaHtml}</div><script>setTimeout(()=>window.print(),400);<\/script></body></html>`);
             w.document.close();
         };
 
@@ -1029,8 +1065,73 @@
             const t = activeReceiptTx, days = t.days || rentalDays(t.startDate, t.endDate);
             const listWa = getTxItems(t).map(i => `- ${i.shoeName} (Sz ${i.size || '-'}, ${i.qty || 1} pcs)`).join("\n");
             const discLine = t.discountAmount > 0 ? `• Diskon: -${rp(t.discountAmount)}${t.discountNote ? ' (' + t.discountNote + ')' : ''}\n` : '';
-            const msg = `Halo *${t.customerName}*, terima kasih telah sewa di *Gallery Bunda Sewa Sepatu*!\n\n*Pesanan (${days} hari):*\n${listWa}\n\n• Tanggal: ${t.startDate} s/d ${t.endDate}\n${discLine}• Total: ${rp(t.total)}\n• Dibayar: ${rp(t.paid)} (${t.payStatus})\n• Sisa: ${rp(t.remaining)}\n\nSampai jumpa!`;
+            const chgLine = t.chargeAmount > 0 ? `• Charge (${t.chargeType || 'Tambahan'}): +${rp(t.chargeAmount)}${t.chargeNote ? ' (' + t.chargeNote + ')' : ''}\n` : '';
+            const msg = `Halo *${t.customerName}*, terima kasih telah sewa di *Gallery Bunda Sewa Sepatu*!\n\n*Pesanan (${days} hari):*\n${listWa}\n\n• Tanggal: ${t.startDate} s/d ${t.endDate}\n${discLine}${chgLine}• Total: ${rp(t.total)}\n• Dibayar: ${rp(t.paid)} (${t.payStatus})\n• Sisa: ${rp(t.remaining)}\n\nSampai jumpa!`;
             window.open(`https://wa.me/${cleanPhone(t.customerPhone)}?text=${encodeURIComponent(msg)}`, "_blank");
+        };
+
+        // ==================== TABEL PDF BERSIH (TANPA GAMBAR) ====================
+        window.printBookingsPdfTable = () => {
+            const period = document.getElementById("bookingPdfPeriod").value;
+            const selDate = document.getElementById("bookingPdfDate").value || todayStr;
+            const selMonth = selDate.slice(0, 7);
+            const list = allTransactions.filter(t => period === "harian"
+                ? (t.startDate === selDate || t.bookingDate === selDate)
+                : ((t.startDate || "").startsWith(selMonth))
+            );
+            const titlePeriod = period === "harian" ? `Periode Harian: ${selDate}` : `Periode Bulanan: ${formatMonthLabel(selMonth)}`;
+            const rowsHtml = list.map((t, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${t.bookingDate || '-'}</td>
+                    <td>${t.startDate} s/d ${t.endDate}</td>
+                    <td><strong>${t.customerName}</strong><br>${t.customerPhone}</td>
+                    <td>${getTxSummary(t)}</td>
+                    <td style="text-align:right">${t.discountAmount > 0 ? '-' + rp(t.discountAmount) : '-'}</td>
+                    <td style="text-align:right">${t.chargeAmount > 0 ? '+' + rp(t.chargeAmount) + ' (' + (t.chargeType || '') + ')' : '-'}</td>
+                    <td style="text-align:right"><strong>${rp(t.total)}</strong></td>
+                    <td>${t.payStatus}</td>
+                    <td>${t.orderStatus}</td>
+                </tr>`).join("");
+            const w = window.open("", "_blank");
+            w.document.write(`<!DOCTYPE html><html><head><title>Jadwal Booking Gallery Bunda</title>
+                <style>body{font-family:Arial,sans-serif;padding:24px;color:#2E2239} h1{margin:0;font-size:20px} h2{margin:4px 0 2px;font-size:15px} p{margin:0 0 14px;font-size:11px;color:#654F78} table{width:100%;border-collapse:collapse;font-size:10px} th,td{border:1px solid #d8cee2;padding:6px 8px;vertical-align:top} th{background:#f3ede4;text-align:left}</style>
+            </head><body>
+                <h1>Gallery Bunda Sewa Sepatu</h1>
+                <h2>Laporan Jadwal &amp; Booking</h2>
+                <p>${titlePeriod} • Dicetak: ${todayStr} • Total: ${list.length} transaksi</p>
+                <table><thead><tr><th>No</th><th>Tgl Input</th><th>Tgl Sewa</th><th>Customer</th><th>Item</th><th>Diskon</th><th>Charge</th><th>Total</th><th>Bayar</th><th>Status</th></tr></thead>
+                <tbody>${rowsHtml || '<tr><td colspan="10" style="text-align:center">Tidak ada data.</td></tr>'}</tbody></table>
+                <script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+            w.document.close();
+        };
+
+        window.printStockPdfTable = () => {
+            const rowsHtml = allShoes.map((s, idx) => {
+                const szTxt = Array.isArray(s.sizes) && s.sizes.length
+                    ? s.sizes.map(z => `Sz ${z.size} (${z.qty ?? 1} pcs - ${z.status || 'Tersedia'})`).join("<br>")
+                    : "-";
+                return `<tr>
+                    <td>${idx + 1}</td>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.category || '-'}</td>
+                    <td>${Array.isArray(s.variations) ? s.variations.join(", ") : (s.gender || '-')}</td>
+                    <td style="text-align:right">${rp(s.price)}</td>
+                    <td>${szTxt}</td>
+                    <td style="text-align:center">${getShoeTotalQty(s)}</td>
+                </tr>`;
+            }).join("");
+            const w = window.open("", "_blank");
+            w.document.write(`<!DOCTYPE html><html><head><title>Stok Katalog Gallery Bunda</title>
+                <style>body{font-family:Arial,sans-serif;padding:24px;color:#2E2239} h1{margin:0;font-size:20px} h2{margin:4px 0 2px;font-size:15px} p{margin:0 0 14px;font-size:11px;color:#654F78} table{width:100%;border-collapse:collapse;font-size:10px} th,td{border:1px solid #d8cee2;padding:6px 8px;vertical-align:top} th{background:#f3ede4;text-align:left}</style>
+            </head><body>
+                <h1>Gallery Bunda Sewa Sepatu</h1>
+                <h2>Laporan Stok &amp; Katalog</h2>
+                <p>Dicetak: ${todayStr} • Total Koleksi: ${allShoes.length} item</p>
+                <table><thead><tr><th>No</th><th>Nama Produk</th><th>Kategori</th><th>Variasi</th><th>Harga/Hari</th><th>Rincian Size &amp; Status</th><th>Total Qty</th></tr></thead>
+                <tbody>${rowsHtml || '<tr><td colspan="7" style="text-align:center">Tidak ada data.</td></tr>'}</tbody></table>
+                <script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+            w.document.close();
         };
 
         // ==================== TABEL LIST JADWAL & BOOKING ====================
@@ -1054,9 +1155,9 @@
                 <tr class="hover:bg-cream-50/70 transition-colors">
                     <td class="px-4 py-3 font-mono text-[11px] font-semibold text-plum-700">${invNo}</td>
                     <td class="px-4 py-3"><p class="font-bold text-plum-900">${t.customerName}</p><p class="text-[10px] text-plum-500">${t.customerPhone}</p></td>
-                    <td class="px-4 py-3"><p class="font-semibold text-plum-800">${t.startDate}</p><p class="text-[10px] text-plum-500">s/d ${t.endDate}</p></td>
+                    <td class="px-4 py-3"><p class="text-[10px] text-plum-500">Input: <strong>${t.bookingDate || '-'}</strong></p><p class="font-semibold text-plum-800">${t.startDate} s/d ${t.endDate}</p></td>
                     <td class="px-4 py-3 max-w-[180px] truncate" title="${summary}">${summary}</td>
-                    <td class="px-4 py-3"><p class="font-bold text-plum-900">${rp(t.total)}</p>${t.discountAmount > 0 ? `<p class="text-[10px] text-emerald-700">Diskon: -${rp(t.discountAmount)}</p>` : ''}${t.remaining > 0 ? `<p class="text-[10px] text-rose-700 font-semibold">Sisa: ${rp(t.remaining)}</p>` : `<p class="text-[10px] text-emerald-700 font-semibold">Lunas</p>`}</td>
+                    <td class="px-4 py-3"><p class="font-bold text-plum-900">${rp(t.total)}</p>${t.discountAmount > 0 ? `<p class="text-[10px] text-emerald-700">Diskon: -${rp(t.discountAmount)}</p>` : ''}${t.chargeAmount > 0 ? `<p class="text-[10px] text-rose-700">Charge: +${rp(t.chargeAmount)}</p>` : ''}${t.remaining > 0 ? `<p class="text-[10px] text-rose-700 font-semibold">Sisa: ${rp(t.remaining)}</p>` : `<p class="text-[10px] text-emerald-700 font-semibold">Lunas</p>`}</td>
                     <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.orderStatus === 'Selesai' ? 'bg-cream-200 text-plum-700' : t.orderStatus === 'Disewa' ? 'bg-amber-100 text-amber-800' : 'bg-plum-100 text-plum-800'}">${t.orderStatus}</span></td>
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap justify-end gap-1">
@@ -1073,7 +1174,7 @@
             }).join("");
         };
 
-        // ==================== KALENDER RINGKAS 2 KOLOM ====================
+        // ==================== KALENDER RINGKAS ====================
         window.changeCalendarMonth = (delta) => { calMonth += delta; if (calMonth < 0) { calMonth = 11; calYear--; } if (calMonth > 11) { calMonth = 0; calYear++; } window.renderCalendar(); };
         window.goToCalendarToday = () => { calYear = todayObj.getFullYear(); calMonth = todayObj.getMonth(); calSelectedDate = todayStr; window.renderCalendar(); };
         window.selectCalendarDate = (dateStr) => { calSelectedDate = dateStr; window.renderCalendar(); };
@@ -1109,19 +1210,29 @@
             </div>`).join("");
         };
 
-        // ==================== DETAIL BOOKING, STATUS, CUSTOMER, MEMBER, STOK, KEUANGAN ====================
+        // ==================== DETAIL BOOKING (TANGGAL INPUT + FOTO + CHARGE) ====================
         window.openBookingDetail = (id) => {
             const t = allTransactions.find(x => x.id === id); if (!t) return;
             const items = getTxItems(t), days = t.days || rentalDays(t.startDate, t.endDate);
             document.getElementById("bookingDetailContent").innerHTML = `
+                <div class="grid grid-cols-2 gap-2 text-xs bg-white p-3 rounded-xl border border-cream-200">
+                    <div><span class="text-plum-500 block">Tanggal Input</span><strong class="text-plum-900">${t.bookingDate || '-'}</strong></div>
+                    <div><span class="text-plum-500 block">Tgl Ambil s/d Kembali</span><strong class="text-plum-900">${t.startDate} s/d ${t.endDate} (${days} hr)</strong></div>
+                </div>
                 <div class="p-3 rounded-xl bg-white border border-cream-200 text-xs space-y-1">
                     <p><strong>Penyewa:</strong> ${t.customerName} (${t.customerPhone})</p>
-                    <p><strong>Jadwal:</strong> ${t.startDate} s/d ${t.endDate} (${days} hari)</p>
                     <p><strong>Jaminan:</strong> ${t.guarantee || '-'}</p>
                     ${t.discountAmount > 0 ? `<p class="text-emerald-700 font-semibold"><strong>Diskon:</strong> -${rp(t.discountAmount)} ${t.discountNote ? '(' + t.discountNote + ')' : ''}</p>` : ''}
+                    ${t.chargeAmount > 0 ? `<p class="text-rose-700 font-semibold"><strong>Charge (${t.chargeType || 'Tambahan'}):</strong> +${rp(t.chargeAmount)} ${t.chargeNote ? '(' + t.chargeNote + ')' : ''}</p>` : ''}
                     <p><strong>Total:</strong> ${rp(t.total)} | <strong>Dibayar:</strong> ${rp(t.paid)} | <strong>Sisa:</strong> ${rp(t.remaining)}</p>
                 </div>
-                <div class="space-y-2">${items.map(i => `<div class="flex justify-between p-2 rounded-xl bg-white border border-cream-200 text-xs"><span><strong>${i.shoeName}</strong> (Sz ${i.size || '-'} • ${i.qty || 1} pcs)</span><span>${rp(Number(i.price || 0) * Number(i.qty || 1) * days)}</span></div>`).join("")}</div>`;
+                <div class="space-y-2">${items.map(i => `<div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-cream-200 text-xs">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="${getItemImage(i)}" class="w-12 h-12 rounded-lg object-cover bg-cream-100 shrink-0">
+                        <div class="min-w-0"><p class="font-bold text-plum-900 truncate">${i.shoeName}</p><p class="text-[10px] text-plum-500">Sz ${i.size || '-'} • ${i.qty || 1} pcs</p></div>
+                    </div>
+                    <span class="font-semibold shrink-0">${rp(Number(i.price || 0) * Number(i.qty || 1) * days)}</span>
+                </div>`).join("")}</div>`;
             document.getElementById("bookingDetailModal").classList.remove("hidden");
         };
         window.closeBookingDetail = () => document.getElementById("bookingDetailModal").classList.add("hidden");
@@ -1147,7 +1258,6 @@
             let msg = `Halo kak *${name}*, kami dari *Gallery Bunda Sewa Sepatu* 😊`;
             if (type === "ambil") msg += `\n\nMengingatkan jadwal *pengambilan* *${shoe}* tgl *${start}*.${remaining > 0 ? `\nSisa: *${rp(remaining)}*.` : ''}`;
             else if (type === "kembali") msg += `\n\nMengingatkan jadwal *pengembalian* *${shoe}* tgl *${end}*. Terima kasih!`;
-            else if (type === "promo") msg += `\n\nKami ada koleksi terbaru nih di *Gallery Bunda Sewa Sepatu*!`;
             window.open(`https://wa.me/${cleanPhone(phone)}?text=${encodeURIComponent(msg)}`, "_blank");
         };
 
@@ -1180,11 +1290,20 @@
         window.deleteMember = async (id) => { if (confirm("Hapus member?")) await deleteDoc(doc(db, "members", id)); };
         window.promoteToMember = async (name, phone) => { const k = phone.replace(/\D/g, ""); if (k) { await setDoc(doc(db, "members", k), { name, phone, stamps: 0, createdAt: serverTimestamp() }, { merge: true }); window.switchTab("members"); } };
 
-        window.addSizeRow = (size = "", cm = "", qty = 1) => {
-            const row = document.createElement("div"); row.className = "size-row grid grid-cols-12 gap-2 items-center";
-            row.innerHTML = `<input type="text" placeholder="Size" value="${size}" class="sz-input col-span-4 px-2 py-1 rounded bg-white border border-cream-300 text-xs"><input type="text" placeholder="CM" value="${cm}" class="cm-input col-span-3 px-2 py-1 rounded bg-white border border-cream-300 text-xs"><input type="number" min="0" value="${qty}" class="qty-input col-span-3 px-2 py-1 rounded bg-white border border-cream-300 text-xs"><button type="button" onclick="this.parentElement.remove()" class="col-span-2 py-1 rounded bg-rose-50 text-rose-700 font-bold text-xs">×</button>`;
+        // ==================== STATUS PER SIZE ====================
+        const sizeStatusOpts = (selected = "Tersedia") => ["Tersedia", "Disewa", "Harus Dibersihkan", "Sedang Dibersihkan", "Rusak", "Hilang"]
+            .map(st => `<option value="${st}" ${selected === st ? "selected" : ""}>${st}</option>`).join("");
+
+        window.addSizeRow = (size = "", cm = "", qty = 1, status = "Tersedia") => {
+            const row = document.createElement("div"); row.className = "size-row grid grid-cols-12 gap-1.5 items-center";
+            row.innerHTML = `<input type="text" placeholder="Sz" value="${size}" class="sz-input col-span-3 px-2 py-1 rounded bg-white border border-cream-300 text-xs">
+                <input type="text" placeholder="CM" value="${cm}" class="cm-input col-span-2 px-2 py-1 rounded bg-white border border-cream-300 text-xs">
+                <input type="number" min="0" value="${qty}" class="qty-input col-span-2 px-2 py-1 rounded bg-white border border-cream-300 text-xs">
+                <select class="st-input col-span-4 px-1.5 py-1 rounded bg-white border border-cream-300 text-[10px] font-semibold">${sizeStatusOpts(status)}</select>
+                <button type="button" onclick="this.parentElement.remove()" class="col-span-1 py-1 rounded bg-rose-50 text-rose-700 font-bold text-xs">×</button>`;
             document.getElementById("sizeRowsContainer").appendChild(row);
         };
+
         function compressImageFile(file) {
             return new Promise((res) => { const r = new FileReader(); r.onload = (e) => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); const max = 550; let { width: w, height: h } = img; if (w > h && w > max) { h = Math.round(h * max / w); w = max; } else if (h > max) { w = Math.round(w * max / h); h = max; } c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h); res(c.toDataURL("image/jpeg", 0.68)); }; img.src = e.target.result; }; r.readAsDataURL(file); });
         }
@@ -1209,12 +1328,12 @@
                 document.getElementById("smDesc").value = s.description || "";
                 (Array.isArray(s.variations) ? s.variations : []).forEach(v => { const cb = document.querySelector(`.var-cb[value="${v}"]`); if (cb) cb.checked = true; });
                 uploadedImages = Array.isArray(s.images) ? [...s.images] : (s.image ? [s.image] : []);
-                (Array.isArray(s.sizes) && s.sizes.length ? s.sizes : [{ size: "All Size", cm: "", qty: 1 }]).forEach(z => window.addSizeRow(z.size, z.cm, z.qty));
+                (Array.isArray(s.sizes) && s.sizes.length ? s.sizes : [{ size: "All Size", cm: "", qty: 1, status: s.status || "Tersedia" }]).forEach(z => window.addSizeRow(z.size, z.cm, z.qty, z.status || s.status || "Tersedia"));
                 document.getElementById("expenseCheckWrap").classList.add("hidden");
             } else {
                 document.getElementById("shoeModalTitle").textContent = "Tambah Produk";
                 document.getElementById("smName").value = ""; document.getElementById("smPrice").value = ""; document.getElementById("smDesc").value = "";
-                uploadedImages = []; window.addSizeRow("38", "", 1);
+                uploadedImages = []; window.addSizeRow("38", "", 1, "Tersedia");
                 document.getElementById("expenseCheckWrap").classList.remove("hidden");
             }
             window.renderUploadedImagesPreview();
@@ -1224,7 +1343,12 @@
         window.saveShoeForm = async (e) => {
             e.preventDefault();
             const id = document.getElementById("editShoeId").value;
-            const sizesArr = [...document.querySelectorAll("#sizeRowsContainer .size-row")].map(r => ({ size: r.querySelector(".sz-input").value.trim(), cm: r.querySelector(".cm-input").value.trim() || "-", qty: Number(r.querySelector(".qty-input").value || 0) })).filter(z => z.size);
+            const sizesArr = [...document.querySelectorAll("#sizeRowsContainer .size-row")].map(r => ({
+                size: r.querySelector(".sz-input").value.trim(),
+                cm: r.querySelector(".cm-input").value.trim() || "-",
+                qty: Number(r.querySelector(".qty-input").value || 0),
+                status: r.querySelector(".st-input").value || "Tersedia"
+            })).filter(z => z.size);
             if (!sizesArr.length) { alert("Isi minimal 1 ukuran!"); return; }
             const vars = [...document.querySelectorAll("#variationCheckboxes .var-cb:checked")].map(cb => cb.value);
             const imgs = uploadedImages.length ? [...uploadedImages] : ["https://placehold.co/600x600/EAE4EF/3E2F4C?text=Gallery+Bunda"];
@@ -1235,7 +1359,6 @@
         };
         window.deleteShoe = async (id, name) => { if (confirm(`Hapus "${name}"?`)) await deleteDoc(doc(db, "shoes", id)); };
         window.updateShoeStatus = async (id, st) => await updateDoc(doc(db, "shoes", id), { status: st, updatedAt: serverTimestamp() });
-        window.slideShoeImg = (id, d) => { const s = allShoes.find(x => x.id === id); if (!s) return; const imgs = getShoeImages(s); const next = ((slideIndexMap[id] || 0) + d + imgs.length) % imgs.length; slideIndexMap[id] = next; const imgEl = document.getElementById(`stock-img-${id}`); if (imgEl) imgEl.src = imgs[next]; };
         window.saveExpense = async (e) => { e.preventDefault(); await addDoc(collection(db, "expenses"), { category: document.getElementById("expCategory").value, note: document.getElementById("expNote").value.trim(), amount: Number(document.getElementById("expAmount").value), date: todayStr, createdAt: serverTimestamp() }); e.target.reset(); };
 
         window.switchTab = (tab) => {
@@ -1289,7 +1412,7 @@
             document.getElementById("dailyNet").textContent = rp(inc - exp);
             document.getElementById("dailyPaymentsList").innerHTML = rows.length ? rows.map(r => `<div class="flex justify-between p-2 rounded-xl bg-cream-50 border border-cream-200"><span><strong>${r.name}</strong> • ${r.label} (${r.method})</span><strong class="text-emerald-700">+ ${rp(r.amount)}</strong></div>`).join("") : `<p class="text-center text-plum-500 py-2">Belum ada uang masuk pada ${d}.</p>`;
         };
-        window.printDailyReport = () => { window.print(); };
+        window.printDailyReport = () => window.print();
 
         window.renderCustomers = () => {
             const q = activeTab === "customers" ? getGlobalQuery() : "";
@@ -1306,9 +1429,9 @@
         window.renderStock = () => {
             const q = activeTab === "stock" ? getGlobalQuery() : "";
             const st = document.getElementById("stockStatusFilter")?.value || "Semua", vr = document.getElementById("stockVarFilter")?.value || "Semua", sz = document.getElementById("stockSizeFilter")?.value || "Semua";
-            const list = allShoes.filter(s => (stockCatFilter === "Semua" || s.category === stockCatFilter) && (st === "Semua" || (s.status || "Tersedia") === st) && (vr === "Semua" || (Array.isArray(s.variations) && s.variations.includes(vr))) && (sz === "Semua" || (Array.isArray(s.sizes) && s.sizes.some(z => String(z.size).trim() === sz))) && (!q || (s.name || "").toLowerCase().includes(q)));
+            const list = allShoes.filter(s => (stockCatFilter === "Semua" || s.category === stockCatFilter) && (st === "Semua" || (s.status || "Tersedia") === st || (Array.isArray(s.sizes) && s.sizes.some(z => z.status === st))) && (vr === "Semua" || (Array.isArray(s.variations) && s.variations.includes(vr))) && (sz === "Semua" || (Array.isArray(s.sizes) && s.sizes.some(z => String(z.size).trim() === sz))) && (!q || (s.name || "").toLowerCase().includes(q)));
             const statuses = ["Tersedia", "Disewa", "Harus Dibersihkan", "Sedang Dibersihkan", "Rusak", "Hilang"];
-            document.getElementById("stockList").innerHTML = list.length ? list.map(s => `<div class="bg-[#FBF9F6] rounded-xl overflow-hidden border border-cream-200 flex flex-col"><div class="relative aspect-square bg-cream-100"><img id="stock-img-${s.id}" src="${getShoeImages(s)[0]}" class="w-full h-full object-cover"><span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-plum-900/80 text-cream-50">${s.category}</span><span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-700 text-white">Total: ${getShoeTotalQty(s)}</span></div><div class="p-2.5 flex-1 flex flex-col justify-between gap-2"><div><p class="font-bold text-xs truncate">${s.name}</p><p class="text-[11px] font-semibold text-plum-700">${rp(s.price)}/hari</p></div><div class="space-y-1"><select onchange="updateShoeStatus('${s.id}', this.value)" class="w-full px-1.5 py-1 rounded bg-cream-50 border border-cream-300 text-[10px]">${statuses.map(x => `<option value="${x}" ${(s.status||'Tersedia')===x?'selected':''}>${x}</option>`).join("")}</select><div class="grid grid-cols-2 gap-1"><button onclick="openShoeModal('${s.id}')" class="py-1 rounded bg-plum-100 text-[10px] font-semibold">Edit</button><button onclick="deleteShoe('${s.id}','${(s.name||'').replace(/'/g,"\\'")}')" class="py-1 rounded bg-rose-50 text-rose-700 text-[10px] font-semibold">Hapus</button></div></div></div></div>`).join("") : `<p class="col-span-full text-center text-xs text-plum-500 py-8">Tidak ada produk.</p>`;
+            document.getElementById("stockList").innerHTML = list.length ? list.map(s => `<div class="bg-[#FBF9F6] rounded-xl overflow-hidden border border-cream-200 flex flex-col"><div class="relative aspect-square bg-cream-100"><img src="${getShoeImages(s)[0]}" class="w-full h-full object-cover"><span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-plum-900/80 text-cream-50">${s.category}</span><span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-700 text-white">Total: ${getShoeTotalQty(s)}</span></div><div class="p-2.5 flex-1 flex flex-col justify-between gap-2"><div><p class="font-bold text-xs truncate">${s.name}</p><p class="text-[11px] font-semibold text-plum-700">${rp(s.price)}/hari</p></div><div class="space-y-1"><select onchange="updateShoeStatus('${s.id}', this.value)" class="w-full px-1.5 py-1 rounded bg-cream-50 border border-cream-300 text-[10px]">${statuses.map(x => `<option value="${x}" ${(s.status||'Tersedia')===x?'selected':''}>${x}</option>`).join("")}</select><div class="grid grid-cols-2 gap-1"><button onclick="openShoeModal('${s.id}')" class="py-1 rounded bg-plum-100 text-[10px] font-semibold">Edit</button><button onclick="deleteShoe('${s.id}','${(s.name||'').replace(/'/g,"\\'")}')" class="py-1 rounded bg-rose-50 text-rose-700 text-[10px] font-semibold">Hapus</button></div></div></div></div>`).join("") : `<p class="col-span-full text-center text-xs text-plum-500 py-8">Tidak ada produk.</p>`;
         };
 
         window.renderFinance = () => {
@@ -1321,7 +1444,7 @@
             const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
             const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); a.download = filename; a.click();
         }
-        window.exportTransactionsCsv = () => downloadCsv(`transaksi-${todayStr}.csv`, [["Ambil", "Kembali", "Nama", "WA", "Item", "Diskon", "Total", "Dibayar", "Sisa", "Status"], ...allTransactions.map(t => [t.startDate, t.endDate, t.customerName, t.customerPhone, getTxSummary(t), t.discountAmount || 0, t.total, t.paid, t.remaining, t.orderStatus])]);
+        window.exportTransactionsCsv = () => downloadCsv(`transaksi-${todayStr}.csv`, [["Input", "Ambil", "Kembali", "Nama", "WA", "Item", "Diskon", "Charge", "Total", "Dibayar", "Sisa", "Status"], ...allTransactions.map(t => [t.bookingDate || "-", t.startDate, t.endDate, t.customerName, t.customerPhone, getTxSummary(t), t.discountAmount || 0, t.chargeAmount || 0, t.total, t.paid, t.remaining, t.orderStatus])]);
         window.exportStockCsv = () => downloadCsv(`stok-${todayStr}.csv`, [["Nama", "Kategori", "Harga", "Total Qty", "Status"], ...allShoes.map(s => [s.name, s.category, s.price, getShoeTotalQty(s), s.status || "Tersedia"])]);
         window.exportExpensesCsv = () => downloadCsv(`pengeluaran-${todayStr}.csv`, [["Tanggal", "Kategori", "Catatan", "Nominal"], ...allExpenses.map(e => [e.date, e.category, e.note, e.amount])]);
         window.printReport = () => window.print();
